@@ -26,6 +26,7 @@ import type {
 export function StorefrontPage() {
   const [slides, setSlides] = useState<HeroSlide[]>([]);
   const [categories, setCategories] = useState<CategoryRef[]>([]);
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [footer, setFooter] = useState<FooterSettings | null>(null);
   const [loading, setLoading] = useState(true);
@@ -53,6 +54,7 @@ export function StorefrontPage() {
         if (cancelled) return;
         setSlides(slidesData);
         setCategories(categoriesData);
+        setAllProducts(productsData);
         setFeaturedProducts(productsData.slice(0, 8));
         setFooter(footerData);
         setError(null);
@@ -90,6 +92,7 @@ export function StorefrontPage() {
         {/* 3D Coverflow Categories */}
         <CircularCategorySlider
           categories={categories}
+          products={allProducts}
           fallbackImages={featuredProducts
             .map((p) => p.images[0]?.image_url || '')
             .filter(Boolean)}

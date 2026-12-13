@@ -1,18 +1,63 @@
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { CategoryRef } from '../types/hero';
+import type { CategoryRef, Product } from '../types/hero';
+
+const FIVE_MINUTES_MS = 5 * 60 * 1000;
 
 interface CircularCategorySliderProps {
   categories: CategoryRef[];
+  products?: Product[];
   fallbackImages?: string[];
 }
 
 export function CircularCategorySlider({
   categories,
+  products = [],
   fallbackImages = [],
 }: CircularCategorySliderProps) {
   const navigate = useNavigate();
+  const [fiveMinSlot, setFiveMinSlot] = useState(() =>
+    Math.floor(Date.now() / FIVE_MINUTES_MS)
+  );
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const nextSlot = Math.floor(Date.now() / FIVE_MINUTES_MS);
+      setFiveMinSlot((prev) => (prev === nextSlot ? prev : nextSlot));
+    }, 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Collect primary (first) image of each product grouped by category
+  const categoryProductImages = useMemo(() => {
+    const map = new Map<number, string[]>();
+    for (const parent of categories) {
+      const allCats = [parent, ...(parent.subcategories || [])];
+      for (const cat of allCats) {
+        const catNameLower = cat.name.trim().toLowerCase();
+        const imgs: string[] = [];
+        for (const p of products) {
+          const matches =
+            p.primary_category?.id === cat.id ||
+            p.primary_category?.slug === cat.slug ||
+            p.subcategory?.id === cat.id ||
+            p.subcategory?.slug === cat.slug ||
+            (p.category || '').trim().toLowerCase() === catNameLower;
+          if (!matches) continue;
+          const firstImg =
+            p.images?.[0]?.image_url ||
+            p.colors?.find((c) => c.images?.length > 0)?.images?.[0]?.image_url ||
+            '';
+          if (firstImg && !imgs.includes(firstImg)) {
+            imgs.push(firstImg);
+          }
+        }
+        map.set(cat.id, imgs);
+      }
+    }
+    return map;
+  }, [categories, products]);
 
   // Flatten active parent categories and subcategories
   const items: CategoryRef[] = [];
@@ -167,7 +212,11 @@ export function CircularCategorySlider({
           const translateZ = -absOff * 70;
           const zIndex = 40 - absOff * 10;
 
+          const catImgs = categoryProductImages.get(cat.id) || [];
+          const rotatedCatImg =
+            catImgs.length > 0 ? catImgs[fiveMinSlot % catImgs.length] : '';
           const imgSrc =
+            rotatedCatImg ||
             cat.image_url ||
             fallbackImages[idx % Math.max(1, fallbackImages.length)] ||
             '';

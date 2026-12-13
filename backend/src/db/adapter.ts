@@ -124,6 +124,10 @@ function toPgSql(sql: string, forInsertId = false): string {
   let converted = sql
     .replace(/datetime\('now'\)/gi, 'NOW()')
     .replace(/INSERT\s+OR\s+IGNORE\s+INTO/gi, 'INSERT INTO')
+    .replace(
+      /\b([a-zA-Z_][a-zA-Z0-9_]*\.)?(is_active|is_featured|is_new_arrival|is_bestseller|is_in_stock|is_primary|enable_colors|enable_sizes|enable_designs|show_newsletter|delivery_enabled|is_approved)\s*=\s*([01])\b/gi,
+      (_m, prefix = '', col, val) => `CAST(${prefix}${col} AS INTEGER) = ${val}`
+    )
     .replace(/\?/g, () => `$${++idx}`);
 
   if (/INSERT\s+INTO/i.test(sql) && /INSERT\s+OR\s+IGNORE/i.test(sql)) {
@@ -240,12 +244,14 @@ export async function ensureDbInitialized(seedFn: () => Promise<void>): Promise<
           const colRes = await pool.query(
             `SELECT table_name, column_name FROM information_schema.columns
              WHERE table_schema = 'public'
-               AND ((table_name = 'products' AND column_name IN ('shipping_within_city', 'shipping_out_of_city'))
+               AND ((table_name = 'hero_slides' AND column_name = 'description')
+                 OR (table_name = 'product_variants' AND column_name = 'stock_quantity')
+                 OR (table_name = 'products' AND column_name IN ('shipping_within_city', 'shipping_out_of_city'))
                  OR (table_name = 'pdp_settings' AND column_name IN ('store_origin_city', 'default_within_city_shipping', 'default_out_of_city_shipping', 'free_shipping_threshold'))
                  OR (table_name = 'orders' AND column_name = 'acquisition_source'))`
           );
-          if (colRes.rows.length < 7) {
-            console.log('[db] Missing columns detected — running schema sync');
+          if (colRes.rows.length < 9) {
+            console.log(`[db] Missing columns detected (${colRes.rows.length}/9) — running schema sync`);
             await pool.query(POSTGRES_INIT_SQL);
           }
         }

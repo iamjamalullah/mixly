@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  html,
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: clip;
+    font-family: var(--font-sans);
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+/* Balanced single-screen vertical hero stage (fits below header without hijacking page scroll) */
+.hero-stage {
+  height: 440px;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .hero-stage {
+    height: 520px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-stage {
+    height: clamp(500px, calc(100svh - 88px), 640px);
+  }
+}
+
+.hero-layer-panel {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  will-change: transform;
+}
+
+/* Subtle luxury zoom & entrance transitions */
+.hero-image-zoom {
+  transform: scale(1.06);
+  transition: transform 2.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+}
+
+.hero-slide-active .hero-image-zoom {
+  transform: scale(1);
+}
+
+.hero-stagger-1,
+.hero-stagger-2,
+.hero-stagger-3,
+.hero-stagger-4 {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-slide-active .hero-stagger-1 {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.1s;
+}
+
+.hero-slide-active .hero-stagger-2 {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.22s;
+}
+
+.hero-slide-active .hero-stagger-3 {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.34s;
+}
+
+.hero-slide-active .hero-stagger-4 {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.46s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide-track {
+    transition-duration: 0ms !important;
+  }
+
+  .hero-image-zoom {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .hero-stagger-1,
+  .hero-stagger-2,
+  .hero-stagger-3,
+  .hero-stagger-4 {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Circular Category Slider: smooth continuous right-to-left marquee */
+@keyframes category-marquee-rtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.category-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: category-marquee-rtl 28s linear infinite;
+  will-change: transform;
+}
+
+.category-marquee-wrapper:hover .category-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-marquee-track {
+    animation: none;
+  }
+}
+
+/* Light theme normalization for Admin Panel sections */
+.admin-light-scope {
+  color: #0f172a;
+}
+
+.admin-light-scope .bg-neutral-950,
+.admin-light-scope .bg-neutral-900,
+.admin-light-scope [class*="bg-neutral-900/"] {
+  background-color: #ffffff !important;
+}
+
+.admin-light-scope .bg-neutral-800 {
+  background-color: #f1f5f9 !important;
+}
+
+.admin-light-scope [class*="border-neutral-8"],
+.admin-light-scope [class*="border-neutral-7"] {
+  border-color: #e2e8f0 !important;
+}
+
+.admin-light-scope .text-white,
+.admin-light-scope .text-neutral-100,
+.admin-light-scope .text-neutral-200 {
+  color: #0f172a !important;
+}
+
+.admin-light-scope .text-neutral-300,
+.admin-light-scope .text-neutral-400 {
+  color: #475569 !important;
+}
+
+.admin-light-scope button.bg-white,
+.admin-light-scope a.bg-white {
+  background-color: #134e38 !important;
+  color: #ffffff !important;
+}
+
+.admin-light-scope button.bg-white:hover,
+.admin-light-scope a.bg-white:hover {
+  background-color: #0f3f2d !important;
+}
+
+.admin-light-scope input,
+.admin-light-scope select,
+.admin-light-scope textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}

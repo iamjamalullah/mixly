@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+backend/.env
+frontend/.env
+
+# Database & Uploaded Media
+storage/database/*.db
+storage/database/*.db-wal
+storage/database/*.db-shm
+storage/uploads/*
+!storage/uploads/.gitkeep
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

@@ -252,8 +252,14 @@ export async function ensureDbInitialized(seedFn: () => Promise<void>): Promise<
                  OR (table_name = 'pdp_settings' AND column_name IN ('store_origin_city', 'default_within_city_shipping', 'default_out_of_city_shipping', 'free_shipping_threshold'))
                  OR (table_name = 'orders' AND column_name = 'acquisition_source'))`
           );
-          if (colRes.rows.length < 12) {
-            console.log(`[db] Missing columns detected (${colRes.rows.length}/9) — running schema sync`);
+          const boolCheck = await pool.query(
+            `SELECT 1 FROM information_schema.columns
+             WHERE table_schema = 'public' AND data_type = 'boolean'
+               AND column_name IN ('is_active','is_featured','is_new_arrival','is_bestseller','is_in_stock','is_primary')
+             LIMIT 1`
+          );
+          if (colRes.rows.length < 12 || boolCheck.rows.length > 0) {
+            console.log(`[db] Schema sync needed (cols=${colRes.rows.length}/12, bools=${boolCheck.rows.length}) — running POSTGRES_INIT_SQL`);
             await pool.query(POSTGRES_INIT_SQL);
           }
         }

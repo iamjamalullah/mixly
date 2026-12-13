@@ -382,4 +382,24 @@ ALTER TABLE pdp_settings ADD COLUMN IF NOT EXISTS default_within_city_shipping D
 ALTER TABLE pdp_settings ADD COLUMN IF NOT EXISTS default_out_of_city_shipping DOUBLE PRECISION NOT NULL DEFAULT 250;
 ALTER TABLE pdp_settings ADD COLUMN IF NOT EXISTS free_shipping_threshold DOUBLE PRECISION NOT NULL DEFAULT 5000;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS acquisition_source TEXT NOT NULL DEFAULT 'Direct Traffic';
+
+DO $$
+DECLARE r RECORD;
+BEGIN
+  FOR r IN
+    SELECT table_name, column_name
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND data_type = 'boolean'
+      AND column_name IN (
+        'is_active','is_featured','is_new_arrival','is_bestseller','is_in_stock',
+        'is_primary','enable_colors','enable_sizes','enable_designs',
+        'show_newsletter','delivery_enabled','verified_purchase'
+      )
+  LOOP
+    EXECUTE format('ALTER TABLE %I ALTER COLUMN %I DROP DEFAULT', r.table_name, r.column_name);
+    EXECUTE format('ALTER TABLE %I ALTER COLUMN %I TYPE INTEGER USING (CASE WHEN %I THEN 1 ELSE 0 END)', r.table_name, r.column_name, r.column_name);
+    EXECUTE format('ALTER TABLE %I ALTER COLUMN %I SET DEFAULT 1', r.table_name, r.column_name);
+  END LOOP;
+END $$;
 `;

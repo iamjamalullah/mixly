@@ -245,7 +245,7 @@ export async function ensureDbInitialized(seedFn: () => Promise<void>): Promise<
             `SELECT table_name, column_name FROM information_schema.columns
              WHERE table_schema = 'public'
                AND ((table_name = 'hero_slides' AND column_name = 'description')
-                 OR (table_name = 'product_variants' AND column_name = 'stock_quantity')
+                 OR (table_name = 'product_variants' AND column_name IN ('stock_quantity', 'design_id'))
                  OR (table_name = 'product_colors' AND column_name = 'hex')
                  OR (table_name = 'product_designs' AND column_name = 'display_order')
                  OR (table_name = 'products' AND column_name IN ('product_mode', 'shipping_within_city', 'shipping_out_of_city'))
@@ -259,8 +259,8 @@ export async function ensureDbInitialized(seedFn: () => Promise<void>): Promise<
                  OR (table_name = 'product_sizes' AND column_name = 'product_id' AND is_nullable = 'NO'))
              LIMIT 1`
           );
-          if (colRes.rows.length < 12 || boolCheck.rows.length > 0) {
-            console.log(`[db] Schema sync needed (cols=${colRes.rows.length}/12, bools=${boolCheck.rows.length}) — running POSTGRES_INIT_SQL`);
+          if (colRes.rows.length < 13 || boolCheck.rows.length > 0) {
+            console.log(`[db] Schema sync needed (cols=${colRes.rows.length}/13, bools=${boolCheck.rows.length}) — running POSTGRES_INIT_SQL`);
             await pool.query(POSTGRES_INIT_SQL);
           }
         }

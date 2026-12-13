@@ -102,7 +102,7 @@ function wrapRouterAsync(router: Router): Router {
 
 const publicEdgeCache: express.RequestHandler = (req, res, next) => {
   if (req.method === 'GET') {
-    res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=60, stale-while-revalidate=300');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=5, stale-while-revalidate=10');
   }
   next();
 };

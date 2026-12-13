@@ -1,5 +1,5 @@
 import cors from 'cors';
-import express, { type NextFunction, type Request, type Response } from 'express';
+import express, { type NextFunction, type Request, type Response, type Router } from 'express';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import { checkDatabaseHealth, ensureDbInitialized } from './db/adapter.js';
@@ -70,36 +70,66 @@ app.use('/api', async (_req, _res, next) => {
   }
 });
 
-app.use('/api/hero-slides', publicHeroRouter);
-app.use('/api/footer', publicFooterRouter);
-app.use('/api/collections', publicCollectionRouter);
-app.use('/api/products', publicProductRouter);
-app.use('/api/products', publicReviewRouter);
-app.use('/api/reviews', publicReviewRouter);
-app.use('/api/pdp-settings', publicPdpRouter);
-app.use('/api/categories', publicCategoryRouter);
-app.use('/api/cart', cartRouter);
-app.use('/api/orders', publicOrderRouter);
-app.use('/api/admin/auth', authRoutes);
-app.use('/api/admin/hero-slides', adminHeroRouter);
-app.use('/api/admin/footer', adminFooterRouter);
-app.use('/api/admin/collections', adminCollectionRouter);
-app.use('/api/admin/products', adminProductRouter);
-app.use('/api/admin/orders', adminOrderRouter);
-app.use('/api/admin/categories', adminCategoryRouter);
-app.use('/api/admin/color-library', adminColorLibraryRouter);
-app.use('/api/admin/reviews', adminReviewRouter);
-app.use('/api/admin/pdp-settings', adminPdpRouter);
+function wrapRouterAsync(router: Router): Router {
+  const stack = (router as unknown as {
+    stack?: Array<{
+      route?: { stack?: Array<{ handle: (...args: unknown[]) => unknown }> };
+    }>;
+  }).stack;
+  if (!Array.isArray(stack)) return router;
+  for (const layer of stack) {
+    const routeStack = layer.route?.stack;
+    if (!Array.isArray(routeStack)) continue;
+    for (const item of routeStack) {
+      const original = item.handle;
+      item.handle = (req: unknown, res: unknown, next: unknown) => {
+        try {
+          const out = original(req, res, next);
+          if (out && typeof (out as Promise<unknown>).catch === 'function') {
+            (out as Promise<unknown>).catch(next as (err: unknown) => void);
+          }
+          return out;
+        } catch (err) {
+          (next as (err: unknown) => void)(err);
+        }
+      };
+    }
+  }
+  return router;
+}
+
+app.use('/api/hero-slides', wrapRouterAsync(publicHeroRouter));
+app.use('/api/footer', wrapRouterAsync(publicFooterRouter));
+app.use('/api/collections', wrapRouterAsync(publicCollectionRouter));
+app.use('/api/products', wrapRouterAsync(publicProductRouter));
+app.use('/api/products', wrapRouterAsync(publicReviewRouter));
+app.use('/api/reviews', wrapRouterAsync(publicReviewRouter));
+app.use('/api/pdp-settings', wrapRouterAsync(publicPdpRouter));
+app.use('/api/categories', wrapRouterAsync(publicCategoryRouter));
+app.use('/api/cart', wrapRouterAsync(cartRouter));
+app.use('/api/orders', wrapRouterAsync(publicOrderRouter));
+app.use('/api/admin/auth', wrapRouterAsync(authRoutes));
+app.use('/api/admin/hero-slides', wrapRouterAsync(adminHeroRouter));
+app.use('/api/admin/footer', wrapRouterAsync(adminFooterRouter));
+app.use('/api/admin/collections', wrapRouterAsync(adminCollectionRouter));
+app.use('/api/admin/products', wrapRouterAsync(adminProductRouter));
+app.use('/api/admin/orders', wrapRouterAsync(adminOrderRouter));
+app.use('/api/admin/categories', wrapRouterAsync(adminCategoryRouter));
+app.use('/api/admin/color-library', wrapRouterAsync(adminColorLibraryRouter));
+app.use('/api/admin/reviews', wrapRouterAsync(adminReviewRouter));
+app.use('/api/admin/pdp-settings', wrapRouterAsync(adminPdpRouter));
 
 app.use((_req, res) => {
   res.status(404).json({ success: false, error: 'Endpoint not found.' });
 });
 
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-  console.error('[server] Unhandled error:', err);
+  const e = err as { code?: string; message?: string };
+  console.error(`[server] Unhandled error: code=${e.code || 'UNKNOWN'} msg=${e.message || String(err)}`);
   res.status(500).json({
     success: false,
-    error: 'Internal server error.',
+    error: e.message || 'Internal server error.',
+    code: e.code || undefined,
   });
 });
 

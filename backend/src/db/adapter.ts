@@ -145,8 +145,14 @@ export async function dbGet<T = Record<string, unknown>>(
     const db = getDb();
     return db.prepare(sql).get(...(params as never[])) as unknown as T | undefined;
   }
-  const res = await getPool().query(toPgSql(sql), params);
-  return res.rows[0] as T | undefined;
+  try {
+    const res = await getPool().query(toPgSql(sql), params);
+    return res.rows[0] as T | undefined;
+  } catch (err) {
+    const e = err as { code?: string; message?: string };
+    console.error(`[dbGet] Error code=${e.code || 'UNKNOWN'} msg=${e.message || String(err)}`);
+    throw err;
+  }
 }
 
 export async function dbAll<T = Record<string, unknown>>(
@@ -157,8 +163,14 @@ export async function dbAll<T = Record<string, unknown>>(
     const db = getDb();
     return db.prepare(sql).all(...(params as never[])) as unknown as T[];
   }
-  const res = await getPool().query(toPgSql(sql), params);
-  return res.rows as T[];
+  try {
+    const res = await getPool().query(toPgSql(sql), params);
+    return res.rows as T[];
+  } catch (err) {
+    const e = err as { code?: string; message?: string };
+    console.error(`[dbAll] Error code=${e.code || 'UNKNOWN'} msg=${e.message || String(err)}`);
+    throw err;
+  }
 }
 
 export async function dbRun(

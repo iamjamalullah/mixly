@@ -86,7 +86,7 @@ export function CollectionHeader({
               <img
                 src={headerLogoUrl}
                 alt="Mixly"
-                className="h-8 sm:h-10 w-auto object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
+                className="h-6 sm:h-10 w-auto object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
               />
             </Link>
           </div>

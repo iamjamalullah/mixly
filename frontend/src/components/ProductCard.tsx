@@ -288,7 +288,7 @@ export function ProductCard({
                   aria-pressed={isSelected}
                   className={`relative h-7 w-7 overflow-hidden rounded-full border transition cursor-pointer ${
                     isSelected
-                      ? 'border-neutral-950 ring-2 ring-neutral-950 ring-offset-1'
+                      ? 'border-neutral-950'
                       : 'border-neutral-300 hover:border-neutral-700'
                   }`}
                   style={thumbUrl ? undefined : { backgroundColor: c.hex }}

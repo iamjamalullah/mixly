@@ -616,7 +616,7 @@ export function ProductDetailPage() {
                             aria-label={`Select color ${c.name}`}
                             className={`relative h-9 w-9 overflow-hidden rounded-full border cursor-pointer transition ${
                               isSel
-                                ? 'border-neutral-950 ring-2 ring-neutral-950 ring-offset-2'
+                                ? 'border-neutral-950'
                                 : 'border-neutral-300 hover:border-neutral-600'
                             }`}
                             style={thumbUrl ? undefined : { backgroundColor: c.hex }}

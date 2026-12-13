@@ -264,6 +264,12 @@ export async function ensureDbInitialized(seedFn: () => Promise<void>): Promise<
             await pool.query(POSTGRES_INIT_SQL);
           }
         }
+
+        // Hero headings are optional: drop the legacy non-empty CHECK on existing databases.
+        await pool.query(
+          'ALTER TABLE hero_slides DROP CONSTRAINT IF EXISTS hero_slides_title_check'
+        );
+
         console.log(`[db] Postgres schema ready in ${Date.now() - start}ms`);
       } else {
         runMigrations();

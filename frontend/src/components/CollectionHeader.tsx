@@ -1,4 +1,4 @@
-import { ChevronDown, Heart, LayoutGrid, Search, ShoppingCart, Truck, User, X } from 'lucide-react';
+import { ChevronDown, Heart, LayoutGrid, Search, ShoppingCart, Truck, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { fetchPublicCategories, searchPublicProducts } from '../services/api';
@@ -12,11 +12,19 @@ interface CollectionHeaderProps {
 }
 
 export function CollectionHeader({
-  logoUrl = '/uploads/logos/save-and-smile-logo.webp',
+  logoUrl = '/uploads/logos/mixly-logo-white.webp',
   wishlistCount = 0,
   bagCount = 0,
   onOpenBag,
 }: CollectionHeaderProps) {
+  // Header sits on the dark green gradient bar, so it uses the white logo.
+  const headerLogoUrl =
+    !logoUrl ||
+    logoUrl.includes('save-and-smile-logo') ||
+    logoUrl.includes('hania-logo') ||
+    /\/mixly-logo\.(webp|png|jpe?g)$/i.test(logoUrl)
+      ? '/uploads/logos/mixly-logo-white.webp'
+      : logoUrl;
   const navigate = useNavigate();
   const [categories, setCategories] = useState<CategoryRef[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -59,7 +67,7 @@ export function CollectionHeader({
       <header className="sticky top-0 z-40 w-full bg-white/95 px-2 py-2.5 text-white backdrop-blur-xs sm:px-6">
         {/* Green Gradient Pill Menu Bar */}
         <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between rounded-2xl bg-gradient-to-r from-[#134e38] via-[#216b4c] to-[#478e6b] px-3 sm:px-5 shadow-md">
-          {/* Left: Category Grid Drawer Trigger + Save & Smile Logo */}
+          {/* Left: Category Grid Drawer Trigger + Mixly Logo */}
           <div className="flex items-center gap-2.5 sm:gap-3">
             <button
               type="button"
@@ -72,13 +80,13 @@ export function CollectionHeader({
 
             <Link
               to="/"
-              aria-label="Save & Smile Home"
-              className="flex items-center rounded-xl bg-white/95 px-2.5 py-1 shadow-xs transition hover:bg-white"
+              aria-label="Mixly Home"
+              className="flex items-center px-1 py-1 transition hover:opacity-90"
             >
               <img
-                src={logoUrl || '/uploads/logos/save-and-smile-logo.webp'}
-                alt="Save & Smile"
-                className="h-8 sm:h-10 w-auto object-contain"
+                src={headerLogoUrl}
+                alt="Mixly"
+                className="h-8 sm:h-10 w-auto object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
               />
             </Link>
           </div>
@@ -174,14 +182,6 @@ export function CollectionHeader({
               className="hidden sm:flex h-9 w-9 items-center justify-center rounded-lg text-white/90 transition hover:bg-white/10 hover:text-white"
             >
               <Heart className="h-[18px] w-[18px] stroke-[1.8]" />
-            </Link>
-
-            <Link
-              to="/admin"
-              aria-label="Account"
-              className="hidden sm:flex h-9 w-9 items-center justify-center rounded-lg text-white/90 transition hover:bg-white/10 hover:text-white"
-            >
-              <User className="h-[18px] w-[18px] stroke-[1.8]" />
             </Link>
 
             <button
@@ -318,13 +318,6 @@ export function CollectionHeader({
                 >
                   Home Showcase
                 </Link>
-                <Link
-                  to="/admin"
-                  onClick={() => setMenuOpen(false)}
-                  className="block py-2 hover:text-black"
-                >
-                  Admin Portal
-                </Link>
               </div>
             </nav>
           </aside>
@@ -334,7 +327,7 @@ export function CollectionHeader({
       {/* Mobile Bottom Navigation Bar (SAYA-inspired: Collections, Track Order, Cart, Account, Search) */}
       <nav
         aria-label="Mobile Quick Navigation"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-neutral-200 bg-white/95 py-1.5 text-neutral-800 backdrop-blur-xs md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-neutral-200 bg-white/95 py-1.5 text-neutral-800 backdrop-blur-xs md:hidden"
       >
         <button
           type="button"
@@ -372,14 +365,6 @@ export function CollectionHeader({
           </span>
           <span>Cart</span>
         </button>
-
-        <Link
-          to="/admin"
-          className="flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium hover:text-black"
-        >
-          <User className="h-4 w-4 stroke-[1.7]" />
-          <span>Account</span>
-        </Link>
 
         <button
           type="button"

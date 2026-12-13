@@ -1,12 +1,14 @@
 import {
   Award,
+  BadgeCheck,
   Check,
   ChevronDown,
   ChevronUp,
   Copy,
-  Headphones,
-  Lock,
+  Headset,
+  LockKeyhole,
   Minus,
+  PackageCheck,
   Play,
   Plus,
   RefreshCw,
@@ -43,19 +45,20 @@ import type {
 } from '../types/hero';
 
 function AssuranceIcon({ icon }: { icon: AssuranceItem['icon'] }) {
-  const cls = 'h-6 w-6 text-emerald-700 stroke-[1.6]';
+  const cls = 'h-[18px] w-[18px] stroke-[1.8]';
   switch (icon) {
     case 'truck':
-      return <Truck className={cls} />;
+      return <PackageCheck className={cls} />;
     case 'headphones':
-      return <Headphones className={cls} />;
+      return <Headset className={cls} />;
     case 'lock':
-      return <Lock className={cls} />;
+      return <LockKeyhole className={cls} />;
     case 'award':
       return <Award className={cls} />;
     case 'refresh-cw':
       return <RefreshCw className={cls} />;
     case 'shield-check':
+      return <BadgeCheck className={cls} />;
     default:
       return <ShieldCheck className={cls} />;
   }
@@ -174,7 +177,7 @@ export function ProductDetailPage() {
         );
         setSelectedSize(firstInStock?.size_name || res.sizes[0] || '');
         setError(null);
-        document.title = res.seo_title || `${res.name} | Save & Smile`;
+        document.title = res.seo_title || `${res.name} | Mixly`;
       })
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : 'Product not found.');
@@ -515,12 +518,12 @@ export function ProductDetailPage() {
               <div className="min-w-0 space-y-5 lg:col-span-5">
                 {/* 1. Price / Sale Price Area */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-3 text-2xl">
+                  <div className="flex items-center gap-3 text-xl sm:text-2xl">
                     <span className="font-semibold tabular-nums text-neutral-950">
                       PKR {displayPrice.toLocaleString()}
                     </span>
                     {displayCompareAt && displayCompareAt > displayPrice && (
-                      <span className="text-base text-neutral-400 line-through tabular-nums">
+                      <span className="text-sm sm:text-base text-neutral-400 line-through tabular-nums">
                         PKR {displayCompareAt.toLocaleString()}
                       </span>
                     )}
@@ -539,7 +542,7 @@ export function ProductDetailPage() {
                 </div>
 
                 {/* 2. Product Name */}
-                <h1 className="font-editorial text-3xl sm:text-4xl text-neutral-950">
+                <h1 className="font-editorial text-2xl sm:text-3xl leading-snug text-neutral-950">
                   {product.name}
                 </h1>
 
@@ -706,17 +709,17 @@ export function ProductDetailPage() {
 
                 {/* Quantity Selector + Add to Cart */}
                 <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <div className="inline-flex h-12 items-center border border-neutral-300">
+                  <div className="inline-flex h-11 items-center overflow-hidden rounded-md border border-neutral-300 bg-white">
                     <button
                       type="button"
                       aria-label="Decrease quantity"
                       disabled={quantity <= 1}
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      className="flex h-full w-10 items-center justify-center text-neutral-700 hover:bg-neutral-50 disabled:opacity-30 cursor-pointer"
+                      className="flex h-full w-9 items-center justify-center text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-30 cursor-pointer"
                     >
                       <Minus className="h-3.5 w-3.5" />
                     </button>
-                    <span className="w-10 text-center text-sm font-medium tabular-nums">
+                    <span className="w-9 text-center text-sm font-medium tabular-nums">
                       {quantity}
                     </span>
                     <button
@@ -724,7 +727,7 @@ export function ProductDetailPage() {
                       aria-label="Increase quantity"
                       disabled={!isAvailable || quantity >= maxStock}
                       onClick={() => setQuantity((q) => Math.min(maxStock, q + 1))}
-                      className="flex h-full w-10 items-center justify-center text-neutral-700 hover:bg-neutral-50 disabled:opacity-30 cursor-pointer"
+                      className="flex h-full w-9 items-center justify-center text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-30 cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
@@ -734,13 +737,34 @@ export function ProductDetailPage() {
                     type="button"
                     disabled={!isAvailable || adding || !activeVariant}
                     onClick={handleAddToBag}
-                    className="h-12 flex-1 bg-neutral-950 px-6 text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-black disabled:opacity-40 cursor-pointer"
+                    onMouseMove={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+                      e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+                    }}
+                    className="group relative h-11 flex-1 overflow-hidden rounded-md bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-950 px-6 text-[11px] font-semibold uppercase tracking-[0.22em] text-white shadow-[0_6px_18px_rgba(0,0,0,0.16)] ring-1 ring-black/10 transition-all duration-300 hover:from-black hover:via-neutral-800 hover:to-black hover:shadow-[0_10px_24px_rgba(0,0,0,0.24)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none cursor-pointer"
                   >
-                    {adding
-                      ? 'Adding...'
-                      : isAvailable
-                      ? 'Add to Cart'
-                      : 'Out of Stock'}
+                    {/* Mouse-following hover overlay */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                      style={{
+                        background:
+                          'radial-gradient(140px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.22), transparent 65%)',
+                      }}
+                    />
+                    {/* Subtle diagonal shine sweep on hover */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+                    />
+                    <span className="relative">
+                      {adding
+                        ? 'Adding...'
+                        : isAvailable
+                        ? 'Add to Cart'
+                        : 'Out of Stock'}
+                    </span>
                   </button>
                 </div>
 
@@ -883,9 +907,11 @@ export function ProductDetailPage() {
                       {pdpSettings.assurances.map((item) => (
                         <div
                           key={item.id}
-                          className="flex flex-col items-center border border-neutral-200 bg-neutral-50/50 p-3 text-center"
+                          className="group flex flex-col items-center border border-neutral-200 bg-neutral-50/50 p-3 text-center"
                         >
-                          <AssuranceIcon icon={item.icon} />
+                          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-700 text-white shadow-[0_6px_16px_rgba(4,120,87,0.30)] ring-1 ring-white/40 transition-transform duration-300 group-hover:scale-105">
+                            <AssuranceIcon icon={item.icon} />
+                          </span>
                           <p className="mt-2 text-[11px] font-semibold text-neutral-900">
                             {item.title}
                           </p>

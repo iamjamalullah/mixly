@@ -92,7 +92,7 @@ export function CollectionPage() {
               description: '',
               desktop_banner: '',
               mobile_banner: '',
-              seo_title: `${res.category.name} | Save & Smile`,
+              seo_title: `${res.category.name} | Mixly`,
               seo_description: '',
               display_order: 0,
               is_active: true,

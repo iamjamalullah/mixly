@@ -176,7 +176,7 @@ export function CircularCategorySlider({
         <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-neutral-500">
           Browse Our Catalog
         </p>
-        <h2 className="mt-2 font-editorial text-3xl sm:text-4xl font-normal tracking-wide text-neutral-950">
+        <h2 className="mt-2 font-editorial text-2xl sm:text-4xl font-normal tracking-wide text-neutral-950">
           Shop by Categories
         </h2>
       </div>

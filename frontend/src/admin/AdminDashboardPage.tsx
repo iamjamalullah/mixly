@@ -222,7 +222,7 @@ export function AdminDashboardPage({ admin, onLogout }: AdminDashboardPageProps)
         <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-8">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-emerald-700">
-              Save &amp; Smile Admin
+              Mixly Admin
             </p>
             <h1 className="font-editorial text-2xl font-medium text-slate-900">Storefront Manager</h1>
           </div>

@@ -157,11 +157,11 @@ export function HomepageProductSection({
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
             {section.subtitle && (
-              <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-teal-700">
+              <p className="text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.26em] text-teal-700">
                 {section.subtitle}
               </p>
             )}
-            <h2 className="mt-1.5 font-editorial text-2xl sm:text-4xl font-normal tracking-wide text-neutral-950">
+            <h2 className="mt-1.5 font-editorial text-xl sm:text-4xl font-normal tracking-wide text-neutral-950">
               {section.title}
             </h2>
           </div>
@@ -185,7 +185,7 @@ export function HomepageProductSection({
             </button>
             <Link
               to={viewAllHref}
-              className="ml-1 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-800 hover:text-black"
+              className="ml-1 inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-neutral-800 hover:text-black"
             >
               View All <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -243,23 +243,23 @@ export function HomepageProductSection({
       <div className="mb-8 flex items-end justify-between">
         <div>
           {section.subtitle && (
-            <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-neutral-500">
+            <p className="text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.26em] text-neutral-500">
               {section.subtitle}
             </p>
           )}
-          <h2 className="mt-2 font-editorial text-3xl sm:text-4xl font-normal tracking-wide text-neutral-950">
+          <h2 className="mt-2 font-editorial text-xl sm:text-4xl font-normal tracking-wide text-neutral-950">
             {section.title}
           </h2>
         </div>
         <Link
           to={viewAllHref}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-800 hover:text-black"
+          className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-neutral-800 hover:text-black"
         >
           View All <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-1.5 gap-y-4 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-4 [&>*:nth-child(odd)]:border-r [&>*:nth-child(odd)]:border-neutral-200 [&>*:nth-child(odd)]:pr-1.5 sm:[&>*:nth-child(odd)]:border-r-0 sm:[&>*:nth-child(odd)]:pr-0">
         {displayedProducts.map((product) => (
           <ProductCard
             key={`${section.id}-${product.id}`}

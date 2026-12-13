@@ -43,7 +43,7 @@ export function TrackOrderPage() {
   };
 
   useEffect(() => {
-    document.title = 'Track Your Order | Save & Smile';
+    document.title = 'Track Your Order | Mixly';
     fetchPublicFooter().then(setFooter).catch(() => {});
     if (initialQuery) {
       runLookup(initialQuery);

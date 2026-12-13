@@ -105,7 +105,7 @@ const textPositionEnum = z.enum([
 ]);
 
 const heroSlideSchema = z.object({
-  title: z.string().trim().min(1, 'Title is required').max(160, 'Title too long'),
+  title: z.string().trim().max(160, 'Title too long').optional().default(''),
   subtitle: z.string().trim().max(120).optional().default(''),
   description: z.string().trim().max(500).optional().default(''),
   desktop_image: z.string().trim().min(1, 'Desktop image is required').max(500),

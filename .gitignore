@@ -20,3 +20,6 @@ storage/uploads/*
 *.log
 .DS_Store
 Thumbs.db
+
+# Build caches
+frontend/.vite/

@@ -103,15 +103,17 @@ export function HeroSlideView({
             </p>
           )}
 
-          <h1
-            className={`hero-stagger-2 font-editorial font-normal leading-[1.03] tracking-[-0.015em] ${
-              previewMode
-                ? 'text-3xl sm:text-4xl'
-                : 'text-4xl sm:text-5xl md:text-6xl lg:text-7xl'
-            }`}
-          >
-            {slide.title}
-          </h1>
+          {slide.title && (
+            <h1
+              className={`hero-stagger-2 font-editorial font-normal leading-[1.03] tracking-[-0.015em] ${
+                previewMode
+                  ? 'text-3xl sm:text-4xl'
+                  : 'text-4xl sm:text-5xl md:text-6xl lg:text-7xl'
+              }`}
+            >
+              {slide.title}
+            </h1>
+          )}
 
           {slide.description && (
             <p

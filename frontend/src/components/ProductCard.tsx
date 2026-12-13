@@ -218,19 +218,19 @@ export function ProductCard({
         )}
 
         {/* Bottom-Right Direct Add (+) above Quick View */}
-        <div className="absolute bottom-2.5 right-2.5 flex flex-col items-end gap-1.5">
+        <div className="absolute bottom-2 right-2 sm:bottom-2.5 sm:right-2.5 flex flex-col items-end gap-1 sm:gap-1.5">
           <button
             type="button"
             disabled={!quickAddVariant || addingQuick}
             onClick={handleDirectAddToCart}
             aria-label={`Add ${product.name} to bag`}
             title={quickAddVariant ? `Add ${quickAddVariant.size_name} to bag` : 'Out of Stock'}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-neutral-900 shadow-xs backdrop-blur-xs transition hover:bg-white disabled:opacity-40 cursor-pointer"
+            className="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-white/90 text-neutral-900 shadow-xs backdrop-blur-xs transition hover:bg-white disabled:opacity-40 cursor-pointer"
           >
             {justAdded ? (
-              <Check className="h-3.5 w-3.5 text-emerald-700" />
+              <Check className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 text-emerald-700" />
             ) : (
-              <Plus className="h-4 w-4" />
+              <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
             )}
           </button>
 
@@ -239,9 +239,9 @@ export function ProductCard({
             onClick={() => onQuickView(product)}
             aria-label={`Quick view ${product.name}`}
             title="Quick View"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-neutral-900 shadow-xs backdrop-blur-xs transition hover:bg-white cursor-pointer"
+            className="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-white/90 text-neutral-900 shadow-xs backdrop-blur-xs transition hover:bg-white cursor-pointer"
           >
-            <Eye className="h-4 w-4" />
+            <Eye className="h-3 w-3 sm:h-4 sm:w-4" />
           </button>
         </div>
       </div>
@@ -250,23 +250,23 @@ export function ProductCard({
       <div className="mt-2.5 flex flex-1 flex-col space-y-1">
         <Link
           to={`/products/${product.slug}`}
-          className="text-xs sm:text-sm font-medium uppercase tracking-[0.06em] text-neutral-900 hover:underline underline-offset-4 line-clamp-1"
+          className="text-[11px] sm:text-sm font-medium uppercase tracking-[0.06em] text-neutral-900 hover:underline underline-offset-4 line-clamp-1"
         >
           {product.name}
         </Link>
 
         {product.subtitle && (
-          <p className="text-[10px] uppercase tracking-[0.14em] text-neutral-500 line-clamp-1">
+          <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-neutral-500 line-clamp-1">
             {product.subtitle}
           </p>
         )}
 
-        <div className="flex items-center gap-2 pt-0.5 text-xs sm:text-sm">
+        <div className="flex items-center gap-2 pt-0.5 text-[11px] sm:text-sm">
           <span className="font-semibold text-neutral-900 tabular-nums">
             PKR {displayPrice.toLocaleString()}
           </span>
           {displayCompareAt && displayCompareAt > displayPrice && (
-            <span className="text-xs text-neutral-400 line-through tabular-nums">
+            <span className="text-[10px] sm:text-xs text-neutral-400 line-through tabular-nums">
               PKR {displayCompareAt.toLocaleString()}
             </span>
           )}

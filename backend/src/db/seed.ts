@@ -181,7 +181,7 @@ export async function ensureCoreDefaults(): Promise<void> {
       bcrypt.hash(env.adminPassword, 10).then((passwordHash) =>
         dbRun(
           `INSERT INTO admins (email, password_hash, name, role) VALUES (?, ?, ?, 'admin')`,
-          [env.adminEmail, passwordHash, 'Save & Smile Administrator']
+          [env.adminEmail, passwordHash, 'Mixly Administrator']
         )
       )
     );
@@ -190,9 +190,14 @@ export async function ensureCoreDefaults(): Promise<void> {
   if (!footerExists) {
     const logos = [
       {
-        id: 'save-and-smile',
-        label: 'Save & Smile Official Logo',
-        url: '/uploads/logos/save-and-smile-logo.webp',
+        id: 'mixly',
+        label: 'Mixly Official Logo',
+        url: '/uploads/logos/mixly-logo.webp',
+      },
+      {
+        id: 'mixly-white',
+        label: 'Mixly White Logo',
+        url: '/uploads/logos/mixly-logo-white.webp',
       },
     ];
     const columns = [
@@ -215,11 +220,10 @@ export async function ensureCoreDefaults(): Promise<void> {
         ],
       },
       {
-        heading: 'Save & Smile',
+        heading: 'Mixly',
         links: [
           { label: 'Home Showcase', url: '/' },
           { label: 'Featured Deals', url: '/' },
-          { label: 'Admin Portal', url: '/admin' },
         ],
       },
     ];
@@ -237,18 +241,18 @@ export async function ensureCoreDefaults(): Promise<void> {
           bg_color, text_color, muted_color, accent_color
         ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
-          '/uploads/logos/save-and-smile-logo.webp',
+          '/uploads/logos/mixly-logo.webp',
           JSON.stringify(logos),
-          'Save & Smile — Shop • Save • Smile. Everyday smart gadgets, home organizers, fashion essentials, and lifestyle products delivered across Pakistan.',
+          'Mixly — Everyday smart gadgets, home organizers, fashion essentials, and lifestyle products delivered across Pakistan.',
           JSON.stringify(columns),
-          'care@saveandsmile.pk',
-          '+92 300 0000000',
-          'Save & Smile Store, Pakistan',
+          'info@mixly.pk',
+          '0333 7221552',
+          'Mixly Store, Pakistan',
           'Mon – Sat, 10:00 AM – 8:00 PM',
           JSON.stringify(socials),
           'Newsletter Signup',
-          'Subscribe to receive exclusive Save & Smile deals, new gadget drops, and seasonal offers.',
-          '© 2026 Save & Smile. All rights reserved.',
+          'Subscribe to receive exclusive Mixly deals, new gadget drops, and seasonal offers.',
+          '© 2026 Mixly. All rights reserved.',
           '#privacy-policy',
           '#terms-and-conditions',
           '#F7F5F2',

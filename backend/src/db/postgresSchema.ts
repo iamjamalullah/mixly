@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS admins (
 
 CREATE TABLE IF NOT EXISTS hero_slides (
   id SERIAL PRIMARY KEY,
-  title TEXT NOT NULL CHECK (length(trim(title)) > 0),
+  title TEXT NOT NULL DEFAULT '',
   subtitle TEXT NOT NULL DEFAULT '',
   description TEXT NOT NULL DEFAULT '',
   desktop_image TEXT NOT NULL CHECK (length(trim(desktop_image)) > 0),
@@ -270,6 +270,8 @@ CREATE TABLE IF NOT EXISTS coverflow_settings (
 );
 
 ALTER TABLE hero_slides ADD COLUMN IF NOT EXISTS subtitle TEXT NOT NULL DEFAULT '';
+ALTER TABLE hero_slides DROP CONSTRAINT IF EXISTS hero_slides_title_check;
+ALTER TABLE hero_slides ALTER COLUMN title SET DEFAULT '';
 ALTER TABLE hero_slides ADD COLUMN IF NOT EXISTS description TEXT NOT NULL DEFAULT '';
 ALTER TABLE hero_slides ADD COLUMN IF NOT EXISTS mobile_image TEXT NOT NULL DEFAULT '';
 ALTER TABLE hero_slides ADD COLUMN IF NOT EXISTS image_alt TEXT NOT NULL DEFAULT '';

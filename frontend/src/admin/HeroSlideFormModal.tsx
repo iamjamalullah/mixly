@@ -131,10 +131,6 @@ export function HeroSlideFormModal({ slide, onClose, onSaved }: HeroSlideFormMod
     e.preventDefault();
     setError(null);
 
-    if (!form.title.trim()) {
-      setError('Main heading is required.');
-      return;
-    }
     if (!form.desktop_image.trim() || !form.mobile_image.trim()) {
       setError('Both desktop and mobile images are required.');
       return;
@@ -223,11 +219,10 @@ export function HeroSlideFormModal({ slide, onClose, onSaved }: HeroSlideFormMod
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-neutral-400">
-                  Main Heading *
+                  Main Heading
                 </label>
                 <input
                   type="text"
-                  required
                   value={form.title}
                   onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
                   placeholder="e.g. The Signature Edit"

@@ -42,6 +42,26 @@ export function FooterSection({ footer, fullScreen = false }: FooterSectionProps
 
   if (!footer) return null;
 
+  // Never expose admin portal links on the storefront, even if they exist in
+  // the footer settings saved in the database.
+  const isAdminLink = (link: { label: string; url: string }) =>
+    /admin/i.test(link.label) || /(^|\/)admin(\/|$|\?|#)/i.test(link.url);
+
+  const footerColumns = footer.columns
+    .map((col) => ({
+      ...col,
+      links: col.links.filter((link) => !isAdminLink(link)),
+    }))
+    .filter((col) => col.links.length > 0);
+
+  // Footer sits on a light background, so it uses the colored brand logo.
+  const footerLogoUrl =
+    !footer.logo_url ||
+    footer.logo_url.includes('hania-logo') ||
+    footer.logo_url.includes('save-and-smile-logo')
+      ? '/uploads/logos/mixly-logo.webp'
+      : footer.logo_url;
+
   const handleSubscribe = async (e: FormEvent) => {
     e.preventDefault();
     setSubscribeMsg(null);
@@ -74,11 +94,11 @@ export function FooterSection({ footer, fullScreen = false }: FooterSectionProps
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-6 pt-8 pb-6 sm:px-10 md:px-14 lg:px-16 lg:pt-12 lg:pb-8">
         {/* Centered Brand Logo & Editorial Tagline (SAYA-inspired top band) */}
         <div className="flex flex-col items-center border-b border-black/10 pb-6 lg:pb-8 text-center">
-          <a href="/" aria-label="Hania Clothing Co. Home" className="inline-block">
+          <a href="/" aria-label="Mixly Home" className="inline-block">
             <img
-              src={footer.logo_url}
-              alt="Hania Clothing Co."
-              className="h-16 sm:h-20 lg:h-24 w-auto object-contain select-none"
+              src={footerLogoUrl}
+              alt="Mixly"
+              className="h-10 sm:h-12 lg:h-14 w-auto object-contain select-none"
             />
           </a>
           {footer.brand_description && (
@@ -154,7 +174,7 @@ export function FooterSection({ footer, fullScreen = false }: FooterSectionProps
 
           {/* Dynamic Navigation Columns */}
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 md:col-span-2 lg:col-span-5">
-            {footer.columns.map((col, colIdx) => (
+            {footerColumns.map((col, colIdx) => (
               <div key={`${col.heading}-${colIdx}`} className="space-y-3.5">
                 <h3 className="text-sm font-semibold uppercase tracking-[0.16em]">
                   {col.heading}

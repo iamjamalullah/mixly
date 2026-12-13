@@ -279,7 +279,7 @@ export function OrdersManagerPanel() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `save-and-smile-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `mixly-orders-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -303,7 +303,7 @@ export function OrdersManagerPanel() {
       <body style="font-family:system-ui,-apple-system,sans-serif;padding:32px;color:#0f172a;max-width:760px;margin:auto;">
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #134e38;padding-bottom:14px;margin-bottom:20px;">
           <div>
-            <h1 style="margin:0;color:#134e38;font-size:24px;letter-spacing:1px;">SAVE &amp; SMILE</h1>
+            <h1 style="margin:0;color:#134e38;font-size:24px;letter-spacing:1px;">MIXLY</h1>
             <p style="margin:2px 0 0;font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1.5px;">Official Branded Dispatch Slip</p>
           </div>
           <div style="text-align:right;">

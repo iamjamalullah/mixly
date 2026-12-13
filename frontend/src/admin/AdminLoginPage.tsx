@@ -33,7 +33,7 @@ export function AdminLoginPage({ onSuccess }: AdminLoginPageProps) {
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
         <div className="mb-8 text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-emerald-700">
-            Save &amp; Smile
+            Mixly
           </p>
           <h1 className="mt-2 font-editorial text-3xl font-normal tracking-wide text-slate-900">
             Admin Portal

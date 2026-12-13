@@ -60,7 +60,7 @@ export function CheckoutPage() {
   const [uploadingReceipt, setUploadingReceipt] = useState(false);
 
   useEffect(() => {
-    document.title = 'Checkout | Save & Smile';
+    document.title = 'Checkout | Mixly';
     Promise.all([
       fetchCart(),
       fetchPublicFooter().catch(() => null),

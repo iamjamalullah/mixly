@@ -12,6 +12,7 @@ import type {
   FooterSettingsPayload,
   HeroSlide,
   HeroSlidePayload,
+  HomepageSettings,
   OrderRecord,
   PdpSettings,
   Product,
@@ -650,6 +651,24 @@ export async function reorderAdminCollections(orderedIds: number[]): Promise<{ o
 
 export async function updateAdminPdpSettings(payload: PdpSettings): Promise<PdpSettings> {
   return request<PdpSettings>('/api/admin/pdp-settings', {
+    method: 'PUT',
+    headers: authHeaders(),
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchPublicHomepageSettings(): Promise<HomepageSettings> {
+  return request<HomepageSettings>('/api/homepage-settings');
+}
+
+export async function fetchAdminHomepageSettings(): Promise<HomepageSettings> {
+  return request<HomepageSettings>('/api/admin/homepage-settings', { headers: authHeaders() });
+}
+
+export async function updateAdminHomepageSettings(
+  payload: HomepageSettings
+): Promise<HomepageSettings> {
+  return request<HomepageSettings>('/api/admin/homepage-settings', {
     method: 'PUT',
     headers: authHeaders(),
     body: JSON.stringify(payload),

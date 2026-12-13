@@ -11,6 +11,7 @@ import { adminColorLibraryRouter } from './routes/colorLibraryRoutes.js';
 import { adminCollectionRouter, publicCollectionRouter } from './routes/collectionRoutes.js';
 import { adminFooterRouter, publicFooterRouter } from './routes/footerRoutes.js';
 import { adminHeroRouter, publicHeroRouter } from './routes/heroRoutes.js';
+import { adminHomepageRouter, publicHomepageRouter } from './routes/homepageSettingsRoutes.js';
 import { adminOrderRouter, publicOrderRouter } from './routes/orderRoutes.js';
 import { adminPdpRouter, publicPdpRouter } from './routes/pdpSettingsRoutes.js';
 import { adminProductRouter, publicProductRouter } from './routes/productRoutes.js';
@@ -112,6 +113,7 @@ app.use('/api/products', publicEdgeCache, wrapRouterAsync(publicProductRouter));
 app.use('/api/products', wrapRouterAsync(publicReviewRouter));
 app.use('/api/reviews', wrapRouterAsync(publicReviewRouter));
 app.use('/api/pdp-settings', publicEdgeCache, wrapRouterAsync(publicPdpRouter));
+app.use('/api/homepage-settings', publicEdgeCache, wrapRouterAsync(publicHomepageRouter));
 app.use('/api/categories', publicEdgeCache, wrapRouterAsync(publicCategoryRouter));
 app.use('/api/cart', wrapRouterAsync(cartRouter));
 app.use('/api/orders', wrapRouterAsync(publicOrderRouter));
@@ -125,6 +127,7 @@ app.use('/api/admin/categories', wrapRouterAsync(adminCategoryRouter));
 app.use('/api/admin/color-library', wrapRouterAsync(adminColorLibraryRouter));
 app.use('/api/admin/reviews', wrapRouterAsync(adminReviewRouter));
 app.use('/api/admin/pdp-settings', wrapRouterAsync(adminPdpRouter));
+app.use('/api/admin/homepage-settings', wrapRouterAsync(adminHomepageRouter));
 
 app.use((_req, res) => {
   res.status(404).json({ success: false, error: 'Endpoint not found.' });

@@ -6,6 +6,7 @@ import {
   Eye,
   EyeOff,
   FolderTree,
+  Home,
   Images,
   LayoutTemplate,
   LogOut,
@@ -28,6 +29,7 @@ import type { AdminUser, HeroSlide } from '../types/hero';
 import { CategoriesManagerPanel } from './CategoriesManagerPanel';
 import { FooterSettingsPanel } from './FooterSettingsPanel';
 import { HeroSlideFormModal } from './HeroSlideFormModal';
+import { HomepageSettingsPanel } from './HomepageSettingsPanel';
 import { OrdersManagerPanel } from './OrdersManagerPanel';
 import { PdpSettingsPanel } from './PdpSettingsPanel';
 import { ProductsManagerPanel } from './ProductsManagerPanel';
@@ -38,9 +40,10 @@ interface AdminDashboardPageProps {
   onLogout: () => void;
 }
 
-type AdminTab = 'hero' | 'categories' | 'products' | 'orders' | 'reviews' | 'pdp' | 'footer';
+type AdminTab = 'hero' | 'homepage' | 'categories' | 'products' | 'orders' | 'reviews' | 'pdp' | 'footer';
 const VALID_ADMIN_TABS: AdminTab[] = [
   'hero',
+  'homepage',
   'categories',
   'products',
   'orders',
@@ -193,6 +196,12 @@ export function AdminDashboardPage({ admin, onLogout }: AdminDashboardPageProps)
       icon: MessageSquare,
     },
     {
+      id: 'homepage' as const,
+      label: 'Home Page Setting',
+      badge: null,
+      icon: Home,
+    },
+    {
       id: 'pdp' as const,
       label: 'Delivery & Trust',
       badge: null,
@@ -305,6 +314,8 @@ export function AdminDashboardPage({ admin, onLogout }: AdminDashboardPageProps)
             <ProductsManagerPanel />
           ) : activeTab === 'reviews' ? (
             <ReviewsManagerPanel />
+          ) : activeTab === 'homepage' ? (
+            <HomepageSettingsPanel />
           ) : activeTab === 'pdp' ? (
             <PdpSettingsPanel />
           ) : (

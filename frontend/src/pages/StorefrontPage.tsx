@@ -1,18 +1,17 @@
-import { ArrowRight } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { CartDrawer } from '../components/CartDrawer';
 import { CircularCategorySlider } from '../components/CircularCategorySlider';
 import { CollectionHeader } from '../components/CollectionHeader';
 import { FooterSection } from '../components/FooterSection';
 import { HeroSlider } from '../components/HeroSlider';
-import { ProductCard } from '../components/ProductCard';
+import { HomepageProductSection } from '../components/HomepageProductSection';
 import { QuickViewModal } from '../components/QuickViewModal';
 import {
   fetchCart,
   fetchPublicCategories,
   fetchPublicFooter,
   fetchPublicHeroSlides,
+  fetchPublicHomepageSettings,
   fetchPublicProducts,
 } from '../services/api';
 import type {
@@ -20,14 +19,43 @@ import type {
   CategoryRef,
   FooterSettings,
   HeroSlide,
+  HomepageSectionConfig,
   Product,
 } from '../types/hero';
+
+const FALLBACK_SECTIONS: HomepageSectionConfig[] = [
+  {
+    id: 'new-arrivals',
+    title: 'New Arrival',
+    subtitle: 'Just Landed',
+    source: 'new_arrivals',
+    category_slug: '',
+    layout: 'marquee_rtl',
+    enabled: true,
+    items_per_page: 16,
+    scroll_speed_seconds: 32,
+    display_order: 0,
+  },
+  {
+    id: 'featured-products',
+    title: 'Featured Products',
+    subtitle: 'Signature Pieces',
+    source: 'all_products',
+    category_slug: '',
+    layout: 'infinite_grid',
+    enabled: true,
+    items_per_page: 8,
+    scroll_speed_seconds: 30,
+    display_order: 1,
+  },
+];
 
 export function StorefrontPage() {
   const [slides, setSlides] = useState<HeroSlide[]>([]);
   const [categories, setCategories] = useState<CategoryRef[]>([]);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
+  const [homepageSections, setHomepageSections] = useState<HomepageSectionConfig[]>(FALLBACK_SECTIONS);
   const [footer, setFooter] = useState<FooterSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -49,14 +77,18 @@ export function StorefrontPage() {
       fetchPublicCategories().catch(() => [] as CategoryRef[]),
       fetchPublicProducts().catch(() => [] as Product[]),
       fetchPublicFooter().catch(() => null),
+      fetchPublicHomepageSettings().catch(() => null),
     ])
-      .then(([slidesData, categoriesData, productsData, footerData]) => {
+      .then(([slidesData, categoriesData, productsData, footerData, homepageData]) => {
         if (cancelled) return;
         setSlides(slidesData);
         setCategories(categoriesData);
         setAllProducts(productsData);
         setFeaturedProducts(productsData.slice(0, 8));
         setFooter(footerData);
+        if (homepageData?.sections && homepageData.sections.length > 0) {
+          setHomepageSections(homepageData.sections);
+        }
         setError(null);
       })
       .catch((err: unknown) => {
@@ -98,44 +130,22 @@ export function StorefrontPage() {
             .filter(Boolean)}
         />
 
-        {/* Featured Products */}
-        {featuredProducts.length > 0 && (
-          <section
-            aria-label="Featured Products"
-            className="mx-auto max-w-7xl border-t border-neutral-200 px-4 py-12 sm:px-8 sm:py-16"
-          >
-            <div className="mb-8 flex items-end justify-between">
-              <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-neutral-500">
-                  Signature Pieces
-                </p>
-                <h2 className="mt-2 font-editorial text-3xl sm:text-4xl font-normal tracking-wide text-neutral-950">
-                  Featured Products
-                </h2>
-              </div>
-              <Link
-                to={`/category/${firstCategorySlug}`}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-800 hover:text-black"
-              >
-                View All <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-              {featuredProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  onQuickView={setQuickViewProduct}
-                  onAddedToBag={() => {
-                    refreshCart();
-                    setCartOpen(true);
-                  }}
-                />
-              ))}
-            </div>
-          </section>
-        )}
+        {/* Dynamic Homepage Product Sections (New Arrival RTL + Infinite Featured Products + Custom) */}
+        {homepageSections
+          .filter((sec) => sec.enabled)
+          .map((sec) => (
+            <HomepageProductSection
+              key={sec.id}
+              section={sec}
+              allProducts={allProducts}
+              firstCategorySlug={firstCategorySlug}
+              onQuickView={setQuickViewProduct}
+              onAddedToBag={() => {
+                refreshCart();
+                setCartOpen(true);
+              }}
+            />
+          ))}
       </main>
 
       {footer && <FooterSection footer={footer} />}

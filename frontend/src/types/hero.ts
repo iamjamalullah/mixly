@@ -457,3 +457,31 @@ export interface AdminOrdersResponse {
   stats: AdminOrdersStats;
 }
 
+export type HomepageSectionSource =
+  | 'new_arrivals'
+  | 'all_products'
+  | 'featured_only'
+  | 'bestsellers'
+  | 'on_sale'
+  | 'category';
+
+export type HomepageSectionLayout = 'marquee_rtl' | 'infinite_grid' | 'grid';
+
+export interface HomepageSectionConfig {
+  id: string;
+  title: string;
+  subtitle: string;
+  source: HomepageSectionSource;
+  category_slug?: string;
+  layout: HomepageSectionLayout;
+  enabled: boolean;
+  items_per_page: number;
+  scroll_speed_seconds: number;
+  display_order: number;
+}
+
+export interface HomepageSettings {
+  sections: HomepageSectionConfig[];
+  updated_at?: string;
+}
+

@@ -5,6 +5,7 @@ import { env } from '../config/env.js';
 import { dbAll, dbGet, dbRun, dbTransaction } from '../db/adapter.js';
 import { requireAdmin } from '../middleware/auth.js';
 import {
+  deleteManagedUploadIfUnused,
   isAllowedUploadMime,
   processAndSaveFolderImage,
 } from '../services/imageService.js';
@@ -578,6 +579,11 @@ adminProductRouter.put('/:id', async (req, res) => {
     return;
   }
 
+  const oldImageRows = await dbAll<{ image_url: string }>(
+    'SELECT image_url FROM product_images WHERE product_id = ?',
+    [id]
+  );
+
   try {
     await dbTransaction(async () => {
       await dbRun(
@@ -647,6 +653,15 @@ adminProductRouter.put('/:id', async (req, res) => {
       await syncProductRelations(id, d);
     });
 
+    // Automatically delete replaced product images from media_assets / storage if no longer referenced
+    for (const oldImg of oldImageRows) {
+      const stillRef = await dbGet<{ c: number }>(
+        'SELECT COUNT(*) as c FROM product_images WHERE image_url = ?',
+        [oldImg.image_url]
+      );
+      deleteManagedUploadIfUnused(oldImg.image_url, Number(stillRef?.c || 0) > 0);
+    }
+
     const updated = await dbGet<Parameters<typeof hydrateProducts>[0][0]>(
       'SELECT * FROM products WHERE id = ?',
       [id]
@@ -673,7 +688,18 @@ adminProductRouter.delete('/:id', async (req, res) => {
     res.status(404).json({ success: false, error: 'Product not found.' });
     return;
   }
+  const oldImageRows = await dbAll<{ image_url: string }>(
+    'SELECT image_url FROM product_images WHERE product_id = ?',
+    [id]
+  );
   await dbRun('DELETE FROM products WHERE id = ?', [id]);
+  for (const oldImg of oldImageRows) {
+    const stillRef = await dbGet<{ c: number }>(
+      'SELECT COUNT(*) as c FROM product_images WHERE image_url = ?',
+      [oldImg.image_url]
+    );
+    deleteManagedUploadIfUnused(oldImg.image_url, Number(stillRef?.c || 0) > 0);
+  }
   res.json({ success: true, data: { id } });
 });
 

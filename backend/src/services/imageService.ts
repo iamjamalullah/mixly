@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { env } from '../config/env.js';
+import { dbRun } from '../db/adapter.js';
+import { ensureMediaAssetsTable } from '../routes/mediaRoutes.js';
 
 export type ImageVariant = 'desktop' | 'mobile';
 
@@ -72,6 +74,21 @@ export async function processAndSaveUploadedImage(
     });
     return {
       url: blob.url,
+      width: info.width,
+      height: info.height,
+      sizeBytes: info.size,
+      format: 'webp',
+    };
+  }
+
+  if (env.isVercel) {
+    await ensureMediaAssetsTable();
+    await dbRun(
+      'INSERT INTO media_assets (id, mime_type, data_base64) VALUES (?, ?, ?)',
+      [filename, 'image/webp', outBuf.toString('base64')]
+    );
+    return {
+      url: `/api/media/${filename}`,
       width: info.width,
       height: info.height,
       sizeBytes: info.size,
@@ -285,6 +302,20 @@ export async function processAndSaveFolderImage(
     };
   }
 
+  if (env.isVercel) {
+    await ensureMediaAssetsTable();
+    await dbRun(
+      'INSERT INTO media_assets (id, mime_type, data_base64) VALUES (?, ?, ?)',
+      [filename, 'image/webp', outBuf.toString('base64')]
+    );
+    return {
+      url: `/api/media/${filename}`,
+      width: info.width,
+      height: info.height,
+      sizeBytes: info.size,
+    };
+  }
+
   ensureUploadDirs();
   const outPath = path.join(env.uploadDir, folder, filename);
   fs.writeFileSync(outPath, outBuf);
@@ -298,7 +329,20 @@ export async function processAndSaveFolderImage(
 }
 
 export function deleteManagedUploadIfUnused(imageUrl: string, stillReferenced: boolean): void {
-  if (stillReferenced) return;
+  if (stillReferenced || !imageUrl) return;
+
+  if (imageUrl.startsWith('/api/media/')) {
+    const mediaId = imageUrl.replace(/^\/api\/media\//, '').split('?')[0];
+    if (mediaId && !mediaId.includes('/') && !mediaId.includes('..')) {
+      void ensureMediaAssetsTable()
+        .then(() => dbRun('DELETE FROM media_assets WHERE id = ?', [mediaId]))
+        .catch(() => {
+          // Ignore cleanup errors
+        });
+    }
+    return;
+  }
+
   if (!imageUrl.startsWith('/uploads/')) return;
 
   const rel = imageUrl.replace(/^\/uploads\//, '');

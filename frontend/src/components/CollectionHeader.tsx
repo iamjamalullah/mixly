@@ -64,9 +64,9 @@ export function CollectionHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full bg-white/95 px-2 py-2.5 text-white backdrop-blur-xs sm:px-6">
-        {/* Green Gradient Pill Menu Bar */}
-        <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between rounded-2xl bg-gradient-to-r from-[#134e38] via-[#216b4c] to-[#478e6b] px-3 sm:px-5 shadow-md">
+      <header className="sticky top-0 z-40 w-full bg-gradient-to-r from-[#134e38] via-[#216b4c] to-[#478e6b] text-white shadow-md">
+        {/* Full-Width Green Gradient Menu Bar */}
+        <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between px-3 sm:px-6">
           {/* Left: Category Grid Drawer Trigger + Mixly Logo */}
           <div className="flex items-center gap-2.5 sm:gap-3">
             <button

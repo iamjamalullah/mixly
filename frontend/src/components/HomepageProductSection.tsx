@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { HomepageSectionConfig, Product } from '../types/hero';
@@ -21,7 +21,8 @@ function filterProductsForSection(
       const flagged = allProducts.filter((p) => p.is_new_arrival);
       // Always include newest products so newly added items appear automatically
       const rest = allProducts.filter((p) => !p.is_new_arrival);
-      return [...flagged, ...rest].slice(0, Math.max(4, section.items_per_page || 16));
+      const maxMarquee = Math.min(8, Math.max(4, section.items_per_page || 8));
+      return [...flagged, ...rest].slice(0, maxMarquee);
     }
     case 'featured_only': {
       const flagged = allProducts.filter((p) => p.is_featured);
@@ -66,39 +67,11 @@ export function HomepageProductSection({
 
   const batchSize = Math.max(2, section.items_per_page || 8);
   const [visibleCount, setVisibleCount] = useState(batchSize);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   // Reset visibleCount if batchSize or section changes
   useEffect(() => {
     setVisibleCount(batchSize);
   }, [batchSize, section.id, section.source]);
-
-  // Infinite scroll observer for progressive loading
-  useEffect(() => {
-    if (section.layout !== 'infinite_grid') return;
-    if (visibleCount >= sectionProducts.length) return;
-
-    const el = sentinelRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry?.isIntersecting && !loadingMore) {
-          setLoadingMore(true);
-          window.setTimeout(() => {
-            setVisibleCount((prev) => Math.min(sectionProducts.length, prev + batchSize));
-            setLoadingMore(false);
-          }, 350);
-        }
-      },
-      { rootMargin: '120px' }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [section.layout, visibleCount, sectionProducts.length, batchSize, loadingMore]);
 
   // Right-to-Left continuous auto-scroll for marquee_rtl (Desktop & Mobile)
   const scrollerRef = useRef<HTMLDivElement | null>(null);
@@ -271,20 +244,19 @@ export function HomepageProductSection({
       </div>
 
       {hasMore && (
-        <div
-          ref={sentinelRef}
-          className="mt-8 flex flex-col items-center justify-center py-4 text-xs text-neutral-500"
-        >
-          {loadingMore ? (
-            <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-4 py-2 font-medium text-neutral-700">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-700" />
-              Loading more products...
-            </span>
-          ) : (
-            <span className="text-[11px] uppercase tracking-[0.18em] text-neutral-400">
-              Scroll for more ({displayedProducts.length} / {sectionProducts.length})
-            </span>
-          )}
+        <div className="mt-10 flex flex-col items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              setVisibleCount((prev) => Math.min(sectionProducts.length, prev + batchSize))
+            }
+            className="inline-flex items-center justify-center rounded-full border border-neutral-900 bg-neutral-950 px-8 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-teal-800 hover:border-teal-800 cursor-pointer"
+          >
+            See More
+          </button>
+          <span className="text-[11px] text-neutral-400">
+            Showing {displayedProducts.length} of {sectionProducts.length} products
+          </span>
         </div>
       )}
     </section>

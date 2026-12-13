@@ -10,6 +10,7 @@ interface CollectionHeaderProps {
   bagCount?: number;
   onOpenBag?: () => void;
   floating?: boolean;
+  initialCategories?: CategoryRef[];
 }
 
 export function CollectionHeader({
@@ -18,6 +19,7 @@ export function CollectionHeader({
   bagCount = 0,
   onOpenBag,
   floating = false,
+  initialCategories,
 }: CollectionHeaderProps) {
   // Header sits on the dark green gradient bar, so it uses the white logo.
   const headerLogoUrl =
@@ -40,10 +42,14 @@ export function CollectionHeader({
   const [searching, setSearching] = useState(false);
 
   useEffect(() => {
+    if (initialCategories) {
+      setCategories(initialCategories);
+      return;
+    }
     fetchPublicCategories()
       .then(setCategories)
       .catch(() => {});
-  }, []);
+  }, [initialCategories]);
 
   useEffect(() => {
     if (!searchOpen) return;

@@ -491,11 +491,17 @@ export function getCartSessionId(): string {
 }
 
 export async function fetchCart(): Promise<CartResponse> {
+  if (typeof window !== 'undefined' && localStorage.getItem('mixly_has_cart') !== '1') {
+    return { items: [], subtotal: 0, totalItems: 0 };
+  }
   const sid = getCartSessionId();
   return request<CartResponse>(`/api/cart?sessionId=${encodeURIComponent(sid)}`);
 }
 
 export async function addToCart(variantId: number, quantity = 1): Promise<unknown> {
+  if (typeof window !== 'undefined') {
+    localStorage.setItem('mixly_has_cart', '1');
+  }
   const sid = getCartSessionId();
   return request('/api/cart/items', {
     method: 'POST',

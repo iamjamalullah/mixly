@@ -115,6 +115,7 @@ export function StorefrontPage() {
         logoUrl={footer?.logo_url}
         bagCount={cart.totalItems}
         onOpenBag={() => setCartOpen(true)}
+        initialCategories={categories}
       />
 
       <main className="w-full">

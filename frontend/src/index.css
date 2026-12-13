@@ -37,7 +37,7 @@
 
 @media (min-width: 1024px) {
   .hero-stage {
-    height: clamp(500px, calc(100svh - 88px), 640px);
+    height: clamp(340px, 33.3333vw, 640px);
   }
 }
 

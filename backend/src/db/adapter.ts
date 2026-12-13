@@ -34,7 +34,7 @@ function getPool(): Pool {
   pgPool = new Pool({
     connectionString: normalizedUrl,
     ssl: isLocal ? false : { rejectUnauthorized: false },
-    max: env.isVercel ? 2 : 5,
+    max: env.isVercel ? 4 : 5,
     connectionTimeoutMillis: 6000,
     query_timeout: 10000,
     idleTimeoutMillis: 10000,

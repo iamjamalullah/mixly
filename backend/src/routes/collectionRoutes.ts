@@ -156,50 +156,48 @@ export async function hydrateProducts(rows: ProductRow[]) {
   const ids = rows.map((r) => r.id);
   const placeholders = ids.map(() => '?').join(',');
 
-  const imageRows = await dbAll<ProductImageRow>(
-    `SELECT id, product_id, color_id, image_url, alt_text, display_order, is_primary
-     FROM product_images
-     WHERE product_id IN (${placeholders})
-     ORDER BY is_primary DESC, display_order ASC, id ASC`,
-    ids
-  );
-
-  const colorRows = await dbAll<ProductColorRow>(
-    `SELECT id, product_id, name, hex, price_override, sale_price_override, display_order, is_active
-     FROM product_colors
-     WHERE product_id IN (${placeholders})
-     ORDER BY display_order ASC, id ASC`,
-    ids
-  );
-
-  const designRows = await dbAll<ProductDesignRow>(
-    `SELECT id, product_id, name, code, thumbnail_url, images_json, price_override, is_active, display_order
-     FROM product_designs
-     WHERE product_id IN (${placeholders})
-     ORDER BY display_order ASC, id ASC`,
-    ids
-  );
-
-  const variantRows = await dbAll<ProductVariantRow>(
-    `SELECT pv.id, pv.product_id, pv.color_id, pv.size_id, ps.name as size_name,
-            pv.design_id, COALESCE(pv.design_name, '') as design_name,
-            pv.sku, COALESCE(pv.barcode, '') as barcode,
-            pv.regular_price, pv.sale_price, pv.cost_price,
-            pv.stock_quantity, COALESCE(pv.reserved_stock, 0) as reserved_stock,
-            COALESCE(pv.low_stock_threshold, 3) as low_stock_threshold,
-            COALESCE(pv.price_source, 'base') as price_source,
-            pv.weight,
-            COALESCE(pv.image_url, '') as image_url,
-            COALESCE(pv.images_json, '[]') as images_json,
-            pv.is_active
-     FROM product_variants pv
-     JOIN product_sizes ps ON ps.id = pv.size_id
-     WHERE pv.product_id IN (${placeholders})
-     ORDER BY ps.display_order ASC, pv.id ASC`,
-    ids
-  );
-
-  const allCats = await dbAll<CategoryLookupRow>('SELECT id, name, slug FROM categories');
+  const [imageRows, colorRows, designRows, variantRows, allCats] = await Promise.all([
+    dbAll<ProductImageRow>(
+      `SELECT id, product_id, color_id, image_url, alt_text, display_order, is_primary
+       FROM product_images
+       WHERE product_id IN (${placeholders})
+       ORDER BY is_primary DESC, display_order ASC, id ASC`,
+      ids
+    ),
+    dbAll<ProductColorRow>(
+      `SELECT id, product_id, name, hex, price_override, sale_price_override, display_order, is_active
+       FROM product_colors
+       WHERE product_id IN (${placeholders})
+       ORDER BY display_order ASC, id ASC`,
+      ids
+    ),
+    dbAll<ProductDesignRow>(
+      `SELECT id, product_id, name, code, thumbnail_url, images_json, price_override, is_active, display_order
+       FROM product_designs
+       WHERE product_id IN (${placeholders})
+       ORDER BY display_order ASC, id ASC`,
+      ids
+    ),
+    dbAll<ProductVariantRow>(
+      `SELECT pv.id, pv.product_id, pv.color_id, pv.size_id, ps.name as size_name,
+              pv.design_id, COALESCE(pv.design_name, '') as design_name,
+              pv.sku, COALESCE(pv.barcode, '') as barcode,
+              pv.regular_price, pv.sale_price, pv.cost_price,
+              pv.stock_quantity, COALESCE(pv.reserved_stock, 0) as reserved_stock,
+              COALESCE(pv.low_stock_threshold, 3) as low_stock_threshold,
+              COALESCE(pv.price_source, 'base') as price_source,
+              pv.weight,
+              COALESCE(pv.image_url, '') as image_url,
+              COALESCE(pv.images_json, '[]') as images_json,
+              pv.is_active
+       FROM product_variants pv
+       JOIN product_sizes ps ON ps.id = pv.size_id
+       WHERE pv.product_id IN (${placeholders})
+       ORDER BY ps.display_order ASC, pv.id ASC`,
+      ids
+    ),
+    dbAll<CategoryLookupRow>('SELECT id, name, slug FROM categories'),
+  ]);
   const catById = new Map(allCats.map((c) => [c.id, c]));
 
   const imagesByProd = new Map<number, ProductImageRow[]>();

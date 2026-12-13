@@ -98,14 +98,21 @@ function wrapRouterAsync(router: Router): Router {
   return router;
 }
 
-app.use('/api/hero-slides', wrapRouterAsync(publicHeroRouter));
-app.use('/api/footer', wrapRouterAsync(publicFooterRouter));
-app.use('/api/collections', wrapRouterAsync(publicCollectionRouter));
-app.use('/api/products', wrapRouterAsync(publicProductRouter));
+const publicEdgeCache: express.RequestHandler = (req, res, next) => {
+  if (req.method === 'GET') {
+    res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=60, stale-while-revalidate=300');
+  }
+  next();
+};
+
+app.use('/api/hero-slides', publicEdgeCache, wrapRouterAsync(publicHeroRouter));
+app.use('/api/footer', publicEdgeCache, wrapRouterAsync(publicFooterRouter));
+app.use('/api/collections', publicEdgeCache, wrapRouterAsync(publicCollectionRouter));
+app.use('/api/products', publicEdgeCache, wrapRouterAsync(publicProductRouter));
 app.use('/api/products', wrapRouterAsync(publicReviewRouter));
 app.use('/api/reviews', wrapRouterAsync(publicReviewRouter));
-app.use('/api/pdp-settings', wrapRouterAsync(publicPdpRouter));
-app.use('/api/categories', wrapRouterAsync(publicCategoryRouter));
+app.use('/api/pdp-settings', publicEdgeCache, wrapRouterAsync(publicPdpRouter));
+app.use('/api/categories', publicEdgeCache, wrapRouterAsync(publicCategoryRouter));
 app.use('/api/cart', wrapRouterAsync(cartRouter));
 app.use('/api/orders', wrapRouterAsync(publicOrderRouter));
 app.use('/api/admin/auth', wrapRouterAsync(authRoutes));

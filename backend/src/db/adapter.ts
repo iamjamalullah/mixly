@@ -254,8 +254,9 @@ export async function ensureDbInitialized(seedFn: () => Promise<void>): Promise<
           );
           const boolCheck = await pool.query(
             `SELECT 1 FROM information_schema.columns
-             WHERE table_schema = 'public' AND data_type = 'boolean'
-               AND column_name IN ('is_active','is_featured','is_new_arrival','is_bestseller','is_in_stock','is_primary')
+             WHERE table_schema = 'public'
+               AND ((data_type = 'boolean' AND column_name IN ('is_active','is_featured','is_new_arrival','is_bestseller','is_in_stock','is_primary'))
+                 OR (table_name = 'product_sizes' AND column_name = 'product_id' AND is_nullable = 'NO'))
              LIMIT 1`
           );
           if (colRes.rows.length < 12 || boolCheck.rows.length > 0) {

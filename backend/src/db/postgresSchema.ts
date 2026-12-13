@@ -401,5 +401,11 @@ BEGIN
     EXECUTE format('ALTER TABLE %I ALTER COLUMN %I TYPE INTEGER USING (CASE WHEN %I THEN 1 ELSE 0 END)', r.table_name, r.column_name, r.column_name);
     EXECUTE format('ALTER TABLE %I ALTER COLUMN %I SET DEFAULT 1', r.table_name, r.column_name);
   END LOOP;
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'product_sizes' AND column_name = 'product_id' AND is_nullable = 'NO'
+  ) THEN
+    ALTER TABLE product_sizes ALTER COLUMN product_id DROP NOT NULL;
+  END IF;
 END $$;
 `;

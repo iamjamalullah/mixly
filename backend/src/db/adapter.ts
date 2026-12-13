@@ -246,11 +246,12 @@ export async function ensureDbInitialized(seedFn: () => Promise<void>): Promise<
              WHERE table_schema = 'public'
                AND ((table_name = 'hero_slides' AND column_name = 'description')
                  OR (table_name = 'product_variants' AND column_name = 'stock_quantity')
+                 OR (table_name = 'product_colors' AND column_name = 'hex')
                  OR (table_name = 'products' AND column_name IN ('product_mode', 'shipping_within_city', 'shipping_out_of_city'))
                  OR (table_name = 'pdp_settings' AND column_name IN ('store_origin_city', 'default_within_city_shipping', 'default_out_of_city_shipping', 'free_shipping_threshold'))
                  OR (table_name = 'orders' AND column_name = 'acquisition_source'))`
           );
-          if (colRes.rows.length < 10) {
+          if (colRes.rows.length < 11) {
             console.log(`[db] Missing columns detected (${colRes.rows.length}/9) — running schema sync`);
             await pool.query(POSTGRES_INIT_SQL);
           }

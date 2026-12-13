@@ -167,6 +167,148 @@ const STATIC_PRODUCT_IMAGE_COUNTS: Record<string, number> = {
   'PRO-06': 4,
 };
 
+export async function ensureCoreDefaults(): Promise<void> {
+  const [adminCount, footerExists, pdpExists] = await Promise.all([
+    dbGet<{ cnt: number | string }>('SELECT COUNT(*) as cnt FROM admins'),
+    dbGet('SELECT 1 as ok FROM footer_settings WHERE id = 1'),
+    dbGet('SELECT 1 as ok FROM pdp_settings WHERE id = 1'),
+  ]);
+
+  const tasks: Promise<unknown>[] = [];
+
+  if (Number(adminCount?.cnt || 0) === 0) {
+    tasks.push(
+      bcrypt.hash(env.adminPassword, 10).then((passwordHash) =>
+        dbRun(
+          `INSERT INTO admins (email, password_hash, name, role) VALUES (?, ?, ?, 'admin')`,
+          [env.adminEmail, passwordHash, 'Save & Smile Administrator']
+        )
+      )
+    );
+  }
+
+  if (!footerExists) {
+    const logos = [
+      {
+        id: 'save-and-smile',
+        label: 'Save & Smile Official Logo',
+        url: '/uploads/logos/save-and-smile-logo.webp',
+      },
+    ];
+    const columns = [
+      {
+        heading: 'Categories',
+        links: [
+          { label: 'House Hold', url: '/category/house-hold' },
+          { label: 'Women', url: '/category/women' },
+          { label: 'Men', url: '/category/men' },
+          { label: 'All Products', url: '/category/house-hold' },
+        ],
+      },
+      {
+        heading: 'Customer Care',
+        links: [
+          { label: 'Track Your Order', url: '/track-order' },
+          { label: 'Shopping Cart', url: '/checkout' },
+          { label: 'Shipping & Delivery', url: '/track-order' },
+          { label: 'Returns & Exchanges', url: '/track-order' },
+        ],
+      },
+      {
+        heading: 'Save & Smile',
+        links: [
+          { label: 'Home Showcase', url: '/' },
+          { label: 'Featured Deals', url: '/' },
+          { label: 'Admin Portal', url: '/admin' },
+        ],
+      },
+    ];
+    const socials = [
+      { platform: 'Instagram', url: '#social-instagram' },
+      { platform: 'Facebook', url: '#social-facebook' },
+    ];
+    tasks.push(
+      dbRun(
+        `INSERT INTO footer_settings (
+          id, logo_url, available_logos_json, brand_description, columns_json,
+          contact_email, contact_phone, contact_address, support_hours,
+          social_links_json, show_newsletter, newsletter_heading, newsletter_subtext,
+          copyright_text, privacy_policy_url, terms_url,
+          bg_color, text_color, muted_color, accent_color
+        ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          '/uploads/logos/save-and-smile-logo.webp',
+          JSON.stringify(logos),
+          'Save & Smile — Shop • Save • Smile. Everyday smart gadgets, home organizers, fashion essentials, and lifestyle products delivered across Pakistan.',
+          JSON.stringify(columns),
+          'care@saveandsmile.pk',
+          '+92 300 0000000',
+          'Save & Smile Store, Pakistan',
+          'Mon – Sat, 10:00 AM – 8:00 PM',
+          JSON.stringify(socials),
+          'Newsletter Signup',
+          'Subscribe to receive exclusive Save & Smile deals, new gadget drops, and seasonal offers.',
+          '© 2026 Save & Smile. All rights reserved.',
+          '#privacy-policy',
+          '#terms-and-conditions',
+          '#F7F5F2',
+          '#1C1917',
+          '#6B6560',
+          '#134e38',
+        ]
+      )
+    );
+  }
+
+  if (!pdpExists) {
+    const defaultAssurances = [
+      {
+        id: 'safe-payment',
+        title: 'Safe Payment',
+        description: 'Encrypted checkout and trusted local payment methods.',
+        icon: 'shield-check',
+        enabled: true,
+        display_order: 0,
+      },
+      {
+        id: 'secure-logistics',
+        title: 'Secure Logistics',
+        description: 'Carefully packaged and tracked nationwide dispatch.',
+        icon: 'truck',
+        enabled: true,
+        display_order: 1,
+      },
+      {
+        id: 'customer-services',
+        title: 'Customer Services',
+        description: 'Dedicated order support Mon–Sat.',
+        icon: 'headphones',
+        enabled: true,
+        display_order: 2,
+      },
+      {
+        id: 'privacy-protection',
+        title: 'Privacy Protection',
+        description: 'Your personal information is kept strictly confidential.',
+        icon: 'lock',
+        enabled: true,
+        display_order: 3,
+      },
+    ];
+    tasks.push(
+      dbRun(
+        `INSERT INTO pdp_settings (id, delivery_enabled, delivery_text, delivery_subtext, assurances_json)
+         VALUES (1, 1, 'Fast nationwide delivery', 'Dispatched within 24–48 business hours.', ?)`,
+        [JSON.stringify(defaultAssurances)]
+      )
+    );
+  }
+
+  if (tasks.length > 0) {
+    await Promise.all(tasks);
+  }
+}
+
 export async function seedDatabase(): Promise<void> {
   const useCloudMedia = isPostgresMode() || env.isVercel || !fs.existsSync(env.sourceHeroImagesDir);
   const mediaPrefix = useCloudMedia ? '/seed-media' : '/uploads';

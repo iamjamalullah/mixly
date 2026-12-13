@@ -3,7 +3,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import { checkDatabaseHealth, ensureDbInitialized } from './db/adapter.js';
-import { seedDatabase } from './db/seed.js';
+import { ensureCoreDefaults } from './db/seed.js';
 import authRoutes from './routes/authRoutes.js';
 import { cartRouter } from './routes/cartRoutes.js';
 import { adminCategoryRouter, publicCategoryRouter } from './routes/categoryRoutes.js';
@@ -63,7 +63,7 @@ app.get('/api/health', async (_req, res) => {
 
 app.use('/api', async (_req, _res, next) => {
   try {
-    await ensureDbInitialized(seedDatabase);
+    await ensureDbInitialized(ensureCoreDefaults);
     next();
   } catch (err) {
     next(err);
@@ -104,7 +104,7 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 });
 
 async function start() {
-  await ensureDbInitialized(seedDatabase);
+  await ensureDbInitialized(ensureCoreDefaults);
 
   app.listen(env.port, () => {
     console.log(`[server] Atelier Hero API running at http://localhost:${env.port}`);

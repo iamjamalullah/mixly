@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { env } from '../config/env.js';
-import { dbRun } from '../db/adapter.js';
+import { dbRun, isPostgresMode } from '../db/adapter.js';
 import { ensureMediaAssetsTable } from '../routes/mediaRoutes.js';
 
 export type ImageVariant = 'desktop' | 'mobile';
@@ -81,7 +81,7 @@ export async function processAndSaveUploadedImage(
     };
   }
 
-  if (env.isVercel) {
+  if (isPostgresMode()) {
     await ensureMediaAssetsTable();
     await dbRun(
       'INSERT INTO media_assets (id, mime_type, data_base64) VALUES (?, ?, ?)',
@@ -302,7 +302,7 @@ export async function processAndSaveFolderImage(
     };
   }
 
-  if (env.isVercel) {
+  if (isPostgresMode()) {
     await ensureMediaAssetsTable();
     await dbRun(
       'INSERT INTO media_assets (id, mime_type, data_base64) VALUES (?, ?, ?)',

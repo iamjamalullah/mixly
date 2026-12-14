@@ -239,7 +239,7 @@ export async function fetchRecommendedProducts(
   excludeSlug: string
 ): Promise<Product[]> {
   return request<Product[]>(
-    `/api/products/recommendations?excludeSlug=${encodeURIComponent(excludeSlug)}`
+    `/api/products/recommendations?excludeSlug=${encodeURIComponent(excludeSlug)}&limit=12&t=${Date.now()}`
   );
 }
 

@@ -39,8 +39,9 @@ publicProductRouter.get('/', async (req, res) => {
 });
 
 publicProductRouter.get('/recommendations', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   const excludeSlug = String(req.query.excludeSlug || '').trim();
-  const limit = Math.min(12, Math.max(2, Number(req.query.limit || 8)));
+  const limit = Math.min(24, Math.max(2, Number(req.query.limit || 12)));
 
   const rows = await dbAll<Parameters<typeof hydrateProducts>[0][0]>(
     "SELECT * FROM products WHERE is_active = 1 AND (status IS NULL OR status = 'active')"
@@ -50,38 +51,15 @@ publicProductRouter.get('/recommendations', async (req, res) => {
     (p) => p.is_in_stock && p.slug !== excludeSlug
   );
 
-  // Daily deterministic seed (YYYY-MM-DD) so recommendations rotate daily
-  const today = new Date().toISOString().slice(0, 10);
-  const dailyScore = (id: number) => {
-    const str = `${today}-${id}`;
-    let hash = 2166136261;
-    for (let i = 0; i < str.length; i++) {
-      hash ^= str.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
-    }
-    return hash >>> 0;
-  };
-
-  // Group by category & pick up to 3 per category sorted by dailyScore
-  const byCategory = new Map<string, typeof hydrated>();
-  for (const p of hydrated) {
-    const catKey = p.primary_category?.slug || p.category || 'other';
-    const arr = byCategory.get(catKey) || [];
-    arr.push(p);
-    byCategory.set(catKey, arr);
+  // Fisher-Yates random shuffle across all in-stock products
+  for (let i = hydrated.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [hydrated[i], hydrated[j]] = [hydrated[j], hydrated[i]];
   }
-
-  const picked: typeof hydrated = [];
-  for (const list of byCategory.values()) {
-    list.sort((a, b) => dailyScore(a.id) - dailyScore(b.id));
-    picked.push(...list.slice(0, 3));
-  }
-
-  picked.sort((a, b) => dailyScore(a.id) - dailyScore(b.id));
 
   res.json({
     success: true,
-    data: picked.slice(0, limit),
+    data: hydrated.slice(0, limit),
   });
 });
 

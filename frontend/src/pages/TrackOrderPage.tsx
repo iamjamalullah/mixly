@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CollectionHeader } from '../components/CollectionHeader';
 import { FooterSection } from '../components/FooterSection';
+import { SeoHead } from '../components/SeoHead';
 import { fetchPublicFooter, trackOrder } from '../services/api';
 import type { FooterSettings, OrderRecord } from '../types/hero';
 
@@ -67,6 +68,12 @@ export function TrackOrderPage() {
 
   return (
     <div className="min-h-screen bg-neutral-50 text-neutral-900">
+      <SeoHead
+        title="Track Your Order | Mixly Pakistan"
+        description="Track your Mixly Pakistan order status."
+        canonicalPath="/track-order"
+        robots="noindex, nofollow"
+      />
       <CollectionHeader logoUrl={footer?.logo_url} />
 
       <main className="mx-auto max-w-4xl px-4 py-12 sm:px-8">

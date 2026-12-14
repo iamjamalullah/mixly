@@ -1,5 +1,6 @@
 import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { subscribeNewsletter } from '../services/api';
 import type { FooterSettings } from '../types/hero';
 
@@ -268,23 +269,48 @@ export function FooterSection({ footer, fullScreen = false }: FooterSectionProps
           style={{ color: footer.muted_color }}
         >
           <p className="text-center sm:text-left">{footer.copyright_text}</p>
-          <div className="flex items-center gap-5">
-            {footer.privacy_policy_url && (
-              <a
-                href={footer.privacy_policy_url}
-                className="transition-colors hover:underline underline-offset-4"
-              >
-                Privacy Policy
-              </a>
-            )}
-            {footer.terms_url && (
-              <a
-                href={footer.terms_url}
-                className="transition-colors hover:underline underline-offset-4"
-              >
-                Terms &amp; Conditions
-              </a>
-            )}
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-5">
+            <Link to="/about" className="transition-colors hover:underline underline-offset-4">
+              About Us
+            </Link>
+            <Link to="/contact" className="transition-colors hover:underline underline-offset-4">
+              Contact
+            </Link>
+            <Link to="/faq" className="transition-colors hover:underline underline-offset-4">
+              FAQ
+            </Link>
+            <Link
+              to="/shipping-delivery"
+              className="transition-colors hover:underline underline-offset-4"
+            >
+              Shipping
+            </Link>
+            <Link
+              to="/returns-refunds"
+              className="transition-colors hover:underline underline-offset-4"
+            >
+              Returns
+            </Link>
+            <Link
+              to={
+                !footer.privacy_policy_url || footer.privacy_policy_url.startsWith('#')
+                  ? '/privacy-policy'
+                  : footer.privacy_policy_url
+              }
+              className="transition-colors hover:underline underline-offset-4"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              to={
+                !footer.terms_url || footer.terms_url.startsWith('#')
+                  ? '/terms-and-conditions'
+                  : footer.terms_url
+              }
+              className="transition-colors hover:underline underline-offset-4"
+            >
+              Terms &amp; Conditions
+            </Link>
           </div>
         </div>
       </div>

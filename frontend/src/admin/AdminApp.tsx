@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { SeoHead } from '../components/SeoHead';
 import { clearAdminToken, fetchCurrentAdmin, getAdminToken } from '../services/api';
 import type { AdminUser } from '../types/hero';
 import { AdminDashboardPage } from './AdminDashboardPage';
@@ -37,8 +38,28 @@ export function AdminApp() {
   }
 
   if (!admin) {
-    return <AdminLoginPage onSuccess={(loggedIn) => setAdmin(loggedIn)} />;
+    return (
+      <>
+        <SeoHead
+          title="Admin Login | Mixly"
+          description="Mixly Storefront Manager"
+          canonicalPath="/admin"
+          robots="noindex, nofollow"
+        />
+        <AdminLoginPage onSuccess={(loggedIn) => setAdmin(loggedIn)} />
+      </>
+    );
   }
 
-  return <AdminDashboardPage admin={admin} onLogout={() => setAdmin(null)} />;
+  return (
+    <>
+      <SeoHead
+        title="Admin Dashboard | Mixly"
+        description="Mixly Storefront Manager"
+        canonicalPath="/admin"
+        robots="noindex, nofollow"
+      />
+      <AdminDashboardPage admin={admin} onLogout={() => setAdmin(null)} />
+    </>
+  );
 }

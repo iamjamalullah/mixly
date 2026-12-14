@@ -23,6 +23,7 @@ import { CartDrawer } from '../components/CartDrawer';
 import { CollectionHeader } from '../components/CollectionHeader';
 import { FooterSection } from '../components/FooterSection';
 import { ProductReviewsSection, StarRow } from '../components/ProductReviewsSection';
+import { CANONICAL_ORIGIN, SeoHead, normalizeBrandText, toAbsoluteCanonical } from '../components/SeoHead';
 import { QuickViewModal } from '../components/QuickViewModal';
 import { RecommendedProductsCarousel } from '../components/RecommendedProductsCarousel';
 import {
@@ -327,8 +328,97 @@ export function ProductDetailPage() {
 
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
 
+  const pdpSeoTitle = product
+    ? product.seo_title?.trim()
+      ? normalizeBrandText(product.seo_title)
+      : `${product.name} — Price in Pakistan | Mixly`
+    : 'Product Details | Mixly Pakistan';
+
+  const pdpSeoDesc = product
+    ? product.meta_description?.trim()
+      ? normalizeBrandText(product.meta_description)
+      : normalizeBrandText(
+          `${product.name} — PKR ${displayPrice.toLocaleString()} at Mixly Pakistan. ${
+            product.subtitle || product.description || 'Shop online with nationwide delivery.'
+          }`
+        ).slice(0, 300)
+    : 'View product details and price in PKR at Mixly Pakistan.';
+
+  const pdpCanonical = product ? `/products/${product.slug}` : `/products/${slug}`;
+  const pdpPrimaryImg = galleryImages[0]?.image_url || '/uploads/logos/mixly-logo.webp';
+  const pdpCategoryName = product?.primary_category?.name || product?.category || 'Products';
+  const pdpCategoryPath = product?.primary_category?.slug
+    ? `/category/${product.primary_category.slug}`
+    : '/category/house-hold';
+
+  const pdpJsonLd = product
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: product.name,
+          image: galleryImages.map((im) => toAbsoluteCanonical(im.image_url)),
+          description: normalizeBrandText(product.description || product.subtitle || product.name),
+          sku: activeVariant?.sku || product.product_code,
+          brand: {
+            '@type': 'Brand',
+            name:
+              product.brand && !/save\s*&\s*smile/i.test(product.brand)
+                ? product.brand
+                : 'Mixly',
+          },
+          offers: {
+            '@type': 'Offer',
+            url: toAbsoluteCanonical(pdpCanonical),
+            priceCurrency: 'PKR',
+            price: Number(displayPrice).toFixed(2),
+            availability: isAvailable
+              ? 'https://schema.org/InStock'
+              : 'https://schema.org/OutOfStock',
+            itemCondition: 'https://schema.org/NewCondition',
+          },
+          ...(reviewSummary.totalApproved > 0
+            ? {
+                aggregateRating: {
+                  '@type': 'AggregateRating',
+                  ratingValue: reviewSummary.averageRating,
+                  reviewCount: reviewSummary.totalApproved,
+                },
+              }
+            : {}),
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: CANONICAL_ORIGIN },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: pdpCategoryName,
+              item: toAbsoluteCanonical(pdpCategoryPath),
+            },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: product.name,
+              item: toAbsoluteCanonical(pdpCanonical),
+            },
+          ],
+        },
+      ]
+    : undefined;
+
   return (
     <div className="min-h-screen bg-white pb-16 text-neutral-900 md:pb-0">
+      <SeoHead
+        title={pdpSeoTitle}
+        description={pdpSeoDesc}
+        canonicalPath={pdpCanonical}
+        ogType="product"
+        ogImage={pdpPrimaryImg}
+        jsonLd={pdpJsonLd}
+      />
       <CollectionHeader
         logoUrl={footer?.logo_url}
         bagCount={cart.totalItems}
@@ -550,11 +640,7 @@ export function ProductDetailPage() {
                 <div className="text-xs text-neutral-500">
                   {product.primary_category ? (
                     <Link
-                      to={
-                        product.collections?.[0]
-                          ? `/collections/${product.collections[0].slug}?primaryCategory=${product.primary_category.slug}`
-                          : '/collections/signature-edit'
-                      }
+                      to={`/category/${product.primary_category.slug}`}
                       className="hover:text-black hover:underline"
                     >
                       {product.primary_category.name}

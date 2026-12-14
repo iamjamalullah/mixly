@@ -6,6 +6,7 @@ import { CollectionHeader } from '../components/CollectionHeader';
 import { FooterSection } from '../components/FooterSection';
 import { ProductCard } from '../components/ProductCard';
 import { QuickViewModal } from '../components/QuickViewModal';
+import { CANONICAL_ORIGIN, SeoHead, toAbsoluteCanonical } from '../components/SeoHead';
 import {
   fetchCart,
   fetchCategoryBySlug,
@@ -174,8 +175,50 @@ export function CollectionPage() {
   const collection = data?.collection;
   const facets = data?.facets;
 
+  const canonicalRoute = isCategoryRoute ? `/category/${slug}` : `/collections/${slug}`;
+  const categorySeoTitle = collection
+    ? `${collection.name} — Shop Online in Pakistan | Mixly`
+    : 'Shop Categories | Mixly Pakistan';
+  const categorySeoDesc =
+    collection?.description ||
+    (collection
+      ? `Browse ${collection.name} at Mixly Pakistan. Shop quality everyday essentials and gadgets in PKR with Cash on Delivery and nationwide delivery.`
+      : 'Browse product categories at Mixly Pakistan.');
+
+  const collectionJsonLd = collection
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: collection.name,
+          description: categorySeoDesc,
+          url: toAbsoluteCanonical(canonicalRoute),
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: CANONICAL_ORIGIN },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: collection.name,
+              item: toAbsoluteCanonical(canonicalRoute),
+            },
+          ],
+        },
+      ]
+    : undefined;
+
   return (
     <div className="min-h-screen bg-white pb-16 text-neutral-900 md:pb-0">
+      <SeoHead
+        title={categorySeoTitle}
+        description={categorySeoDesc}
+        canonicalPath={canonicalRoute}
+        ogImage={collection?.desktop_banner || data?.products?.[0]?.images?.[0]?.image_url || '/uploads/logos/mixly-logo.webp'}
+        jsonLd={collectionJsonLd}
+      />
       <CollectionHeader
         logoUrl={footer?.logo_url}
         wishlistCount={wishlistIds.length}
@@ -197,6 +240,13 @@ export function CollectionPage() {
       {/* Collection Title & Description */}
       {collection && (
         <section className="mx-auto max-w-7xl px-4 pt-8 pb-4 text-center sm:px-8">
+          <nav aria-label="Breadcrumb" className="mb-3 text-xs text-neutral-500">
+            <Link to="/" className="hover:text-neutral-900 hover:underline">
+              Home
+            </Link>
+            <span className="mx-2">/</span>
+            <span className="font-medium text-neutral-800">{collection.name}</span>
+          </nav>
           <h1 className="font-editorial text-3xl sm:text-4xl font-normal tracking-wide text-neutral-950">
             {collection.name}
           </h1>

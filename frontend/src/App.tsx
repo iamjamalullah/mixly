@@ -5,6 +5,7 @@ import { StorefrontPage } from './pages/StorefrontPage';
 const AdminApp = lazy(() => import('./admin/AdminApp').then((m) => ({ default: m.AdminApp })));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })));
 const CollectionPage = lazy(() => import('./pages/CollectionPage').then((m) => ({ default: m.CollectionPage })));
+const InfoPage = lazy(() => import('./pages/InfoPage').then((m) => ({ default: m.InfoPage })));
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })));
 const TrackOrderPage = lazy(() => import('./pages/TrackOrderPage').then((m) => ({ default: m.TrackOrderPage })));
 
@@ -25,6 +26,13 @@ export function App() {
           <Route path="/products/:slug" element={<ProductDetailPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/track-order" element={<TrackOrderPage />} />
+          <Route path="/about" element={<InfoPage kind="about" />} />
+          <Route path="/contact" element={<InfoPage kind="contact" />} />
+          <Route path="/faq" element={<InfoPage kind="faq" />} />
+          <Route path="/shipping-delivery" element={<InfoPage kind="shipping" />} />
+          <Route path="/returns-refunds" element={<InfoPage kind="returns" />} />
+          <Route path="/privacy-policy" element={<InfoPage kind="privacy" />} />
+          <Route path="/terms-and-conditions" element={<InfoPage kind="terms" />} />
           <Route path="/admin" element={<AdminApp />} />
           <Route path="/admin/*" element={<AdminApp />} />
           <Route path="*" element={<Navigate to="/" replace />} />

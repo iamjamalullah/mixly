@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { CartDrawer } from '../components/CartDrawer';
 import { CircularCategorySlider } from '../components/CircularCategorySlider';
 import { CollectionHeader } from '../components/CollectionHeader';
@@ -6,6 +7,7 @@ import { FooterSection } from '../components/FooterSection';
 import { HeroSlider } from '../components/HeroSlider';
 import { HomepageProductSection } from '../components/HomepageProductSection';
 import { QuickViewModal } from '../components/QuickViewModal';
+import { CANONICAL_ORIGIN, SeoHead } from '../components/SeoHead';
 import {
   fetchCart,
   fetchPublicCategories,
@@ -107,10 +109,38 @@ export function StorefrontPage() {
     };
   }, [refreshCart]);
 
-  const firstCategorySlug = categories[0]?.slug || 'women';
+  const firstCategorySlug = categories[0]?.slug || 'house-hold';
+
+  const homepageJsonLd = useMemo(
+    () => [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: 'Mixly Pakistan',
+        url: CANONICAL_ORIGIN,
+        logo: `${CANONICAL_ORIGIN}/uploads/logos/mixly-logo.webp`,
+        email: footer?.contact_email || 'info@mixly.pk',
+        telephone: footer?.contact_phone || '0333 7221552',
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'Mixly Pakistan',
+        url: CANONICAL_ORIGIN,
+      },
+    ],
+    [footer?.contact_email, footer?.contact_phone]
+  );
 
   return (
     <div className="min-h-screen bg-white text-neutral-900">
+      <SeoHead
+        title="Mixly Pakistan | Online Shopping for Everyday Essentials"
+        description="Discover everyday essentials, smart electronic gadgets, bags, and household organizers at Mixly Pakistan. Shop online with Cash on Delivery and nationwide delivery."
+        canonicalPath="/"
+        ogImage={slides[0]?.desktop_image || '/uploads/logos/mixly-logo.webp'}
+        jsonLd={homepageJsonLd}
+      />
       <CollectionHeader
         logoUrl={footer?.logo_url}
         bagCount={cart.totalItems}
@@ -147,6 +177,44 @@ export function StorefrontPage() {
               }}
             />
           ))}
+
+        {/* Brand Introduction & Pakistan Shopping Trust Section (Primary H1 + Internal Links) */}
+        <section
+          aria-label="About Mixly Pakistan"
+          className="border-t border-neutral-200 bg-neutral-50/70 px-4 py-12 sm:px-8 sm:py-14"
+        >
+          <div className="mx-auto max-w-5xl text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-teal-800">
+              Online Shopping in Pakistan
+            </p>
+            <h1 className="mt-2 font-editorial text-2xl sm:text-4xl font-normal tracking-wide text-neutral-950">
+              Mixly Pakistan — Smart Gadgets, Household Organizers &amp; Everyday Essentials
+            </h1>
+            <p className="mx-auto mt-3 max-w-3xl text-xs sm:text-sm leading-relaxed text-neutral-600">
+              Shop practical household storage solutions, electronic accessories, and everyday bags
+              priced clearly in PKR with Cash on Delivery and nationwide shipping across Pakistan.
+            </p>
+            {categories.length > 0 && (
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                {categories.map((cat) => (
+                  <Link
+                    key={cat.id}
+                    to={`/category/${cat.slug}`}
+                    className="rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-medium text-neutral-800 transition hover:border-teal-700 hover:text-teal-800"
+                  >
+                    {cat.name}
+                  </Link>
+                ))}
+                <Link
+                  to="/shipping-delivery"
+                  className="rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-medium text-neutral-800 transition hover:border-teal-700 hover:text-teal-800"
+                >
+                  Shipping &amp; Delivery
+                </Link>
+              </div>
+            )}
+          </div>
+        </section>
       </main>
 
       {footer && <FooterSection footer={footer} />}

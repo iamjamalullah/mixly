@@ -30,6 +30,10 @@
   ],
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/seo/sitemap.xml"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/index"
     },

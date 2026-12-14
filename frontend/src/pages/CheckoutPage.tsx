@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { CollectionHeader } from '../components/CollectionHeader';
 import { FooterSection } from '../components/FooterSection';
+import { SeoHead } from '../components/SeoHead';
 import {
   createOrder,
   fetchCart,
@@ -166,6 +167,12 @@ export function CheckoutPage() {
 
   return (
     <div className="min-h-screen bg-neutral-50 text-neutral-900">
+      <SeoHead
+        title="Checkout | Mixly Pakistan"
+        description="Complete your order at Mixly Pakistan."
+        canonicalPath="/checkout"
+        robots="noindex, nofollow"
+      />
       <CollectionHeader logoUrl={footer?.logo_url} bagCount={cart.totalItems} />
 
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-8">

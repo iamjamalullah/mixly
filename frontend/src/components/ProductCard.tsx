@@ -247,21 +247,21 @@ export function ProductCard({
       </div>
 
       {/* Product Metadata */}
-      <div className="mt-2.5 flex flex-1 flex-col space-y-1">
+      <div className="mt-2.5 flex flex-1 flex-col gap-1">
         <Link
           to={`/products/${product.slug}`}
-          className="text-[11px] sm:text-sm font-medium uppercase tracking-[0.06em] text-neutral-900 hover:underline underline-offset-4 line-clamp-1"
+          className="order-2 text-[11px] sm:text-sm font-medium uppercase tracking-[0.06em] text-neutral-900 hover:underline underline-offset-4 line-clamp-1 lg:order-1"
         >
           {product.name}
         </Link>
 
         {product.subtitle && (
-          <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-neutral-500 line-clamp-1">
+          <p className="order-3 text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-neutral-500 line-clamp-1 lg:order-2">
             {product.subtitle}
           </p>
         )}
 
-        <div className="flex items-center gap-2 pt-0.5 text-[11px] sm:text-sm">
+        <div className="order-4 flex items-center gap-2 pt-0.5 text-[11px] sm:text-sm lg:order-3">
           <span className="font-semibold text-neutral-900 tabular-nums">
             PKR {displayPrice.toLocaleString()}
           </span>
@@ -272,9 +272,9 @@ export function ProductCard({
           )}
         </div>
 
-        {/* Interactive Circular Photo Color Swatches */}
+        {/* Interactive Circular Photo Color Swatches (first under the product image on mobile) */}
         {activeColors.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 pt-1.5">
+          <div className="order-1 flex flex-wrap items-center gap-2 pt-1.5 lg:order-4">
             {activeColors.map((c) => {
               const isSelected = selectedColor?.id === c.id;
               const thumbUrl = c.images[0]?.image_url;

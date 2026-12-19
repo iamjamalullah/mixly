@@ -620,7 +620,7 @@ export function ProductDetailPage() {
                   </div>
                   <span
                     className={`text-xs font-medium uppercase tracking-wider ${
-                      isAvailable ? 'text-emerald-700' : 'text-red-600'
+                      isAvailable ? 'text-[#9A7418]' : 'text-red-600'
                     }`}
                   >
                     {isAvailable
@@ -857,7 +857,7 @@ export function ProductDetailPage() {
                 {/* Free / Configurable Delivery Row */}
                 {pdpSettings?.delivery_enabled && (
                   <div className="flex items-center gap-2.5 border border-neutral-200 bg-neutral-50 px-4 py-3 text-xs">
-                    <Truck className="h-4 w-4 shrink-0 text-emerald-700" />
+                    <Truck className="h-4 w-4 shrink-0 text-[#B3881E]" />
                     <div>
                       <p className="font-semibold text-neutral-900">{pdpSettings.delivery_text}</p>
                       {pdpSettings.delivery_subtext && (
@@ -974,12 +974,12 @@ export function ProductDetailPage() {
                       onClick={() => handleCopyLink('Product link copied!')}
                       className="inline-flex items-center gap-1.5 border border-neutral-300 px-3 py-1.5 text-xs hover:border-neutral-950 cursor-pointer"
                     >
-                      {copyNotice ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Copy className="h-3.5 w-3.5" />}
+                      {copyNotice ? <Check className="h-3.5 w-3.5 text-[#9A7418]" /> : <Copy className="h-3.5 w-3.5" />}
                       Copy Product Link
                     </button>
                   </div>
                   {copyNotice && (
-                    <p className="mt-2 text-xs text-emerald-700">{copyNotice}</p>
+                    <p className="mt-2 text-xs text-[#9A7418]">{copyNotice}</p>
                   )}
                 </div>
 
@@ -995,7 +995,7 @@ export function ProductDetailPage() {
                           key={item.id}
                           className="group flex flex-col items-center border border-neutral-200 bg-neutral-50/50 p-3 text-center"
                         >
-                          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-700 text-white shadow-[0_6px_16px_rgba(4,120,87,0.30)] ring-1 ring-white/40 transition-transform duration-300 group-hover:scale-105">
+                          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#181615] via-[#2B241A] to-[#B3881E] text-[#FDF8EC] shadow-[0_6px_16px_rgba(179,136,30,0.28)] ring-1 ring-[#D3AB34]/40 transition-transform duration-300 group-hover:scale-105">
                             <AssuranceIcon icon={item.icon} />
                           </span>
                           <p className="mt-2 text-[11px] font-semibold text-neutral-900">

@@ -116,7 +116,7 @@ export function QuickViewModal({ product, onClose, onAddedToBag }: QuickViewModa
           <div className="space-y-4">
             <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-neutral-500">
               <span>{activeVariant?.sku || product.product_code}</span>
-              <span className={isAvailable ? 'text-emerald-700' : 'text-red-600'}>
+              <span className={isAvailable ? 'text-[#9A7418]' : 'text-red-600'}>
                 {isAvailable
                   ? activeVariant && activeVariant.stock_quantity <= 3
                     ? `Low Stock (${activeVariant.stock_quantity} left)`

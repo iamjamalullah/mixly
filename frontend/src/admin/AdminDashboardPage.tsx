@@ -221,7 +221,7 @@ export function AdminDashboardPage({ admin, onLogout }: AdminDashboardPageProps)
       <header className="border-b border-slate-200 bg-white">
         <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-8">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-emerald-700">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#9A7418]">
               Mixly Admin
             </p>
             <h1 className="font-editorial text-2xl font-medium text-slate-900">Storefront Manager</h1>
@@ -235,7 +235,7 @@ export function AdminDashboardPage({ admin, onLogout }: AdminDashboardPageProps)
               href="/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium uppercase tracking-[0.12em] text-slate-700 hover:border-emerald-700 hover:text-emerald-800"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium uppercase tracking-[0.12em] text-slate-700 hover:border-[#B3881E] hover:text-[#8E6A12]"
             >
               View Storefront
               <ExternalLink className="h-3.5 w-3.5" />
@@ -274,7 +274,7 @@ export function AdminDashboardPage({ admin, onLogout }: AdminDashboardPageProps)
                     onClick={() => setActiveTab(item.id)}
                     className={`flex shrink-0 items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs font-medium tracking-[0.04em] transition cursor-pointer ${
                       isSelected
-                        ? 'bg-[#134e38] text-white shadow-xs'
+                        ? 'bg-[#181615] text-[#F9E7B2] border border-[#D3AB34]/40 shadow-xs'
                         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                     }`}
                   >
@@ -326,7 +326,7 @@ export function AdminDashboardPage({ admin, onLogout }: AdminDashboardPageProps)
               Total Slides: <strong className="text-slate-900">{slides.length}</strong>
             </span>
             <span>
-              Published: <strong className="text-emerald-700">{activeCount}</strong>
+              Published: <strong className="text-[#9A7418]">{activeCount}</strong>
             </span>
           </div>
 
@@ -336,7 +336,7 @@ export function AdminDashboardPage({ admin, onLogout }: AdminDashboardPageProps)
               setEditingSlide(null);
               setIsFormOpen(true);
             }}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#134e38] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#0f3f2d] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#181615] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#B3881E] cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             Add Hero Slide
@@ -355,7 +355,7 @@ export function AdminDashboardPage({ admin, onLogout }: AdminDashboardPageProps)
         {successMsg && (
           <div
             role="status"
-            className="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800"
+            className="mb-5 rounded-lg border border-[#D3AB34]/40 bg-[#FDF8EC] px-4 py-3 text-xs text-[#7C5C10]"
           >
             {successMsg}
           </div>
@@ -418,7 +418,7 @@ export function AdminDashboardPage({ admin, onLogout }: AdminDashboardPageProps)
                       <span
                         className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${
                           slide.is_active
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            ? 'bg-[#FDF8EC] text-[#8E6A12] border border-[#D3AB34]/40'
                             : 'bg-slate-100 text-slate-600 border border-slate-200'
                         }`}
                       >

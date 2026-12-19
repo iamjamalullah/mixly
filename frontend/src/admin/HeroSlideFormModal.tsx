@@ -210,7 +210,7 @@ export function HeroSlideFormModal({ slide, onClose, onSaved }: HeroSlideFormMod
             )}
 
             {uploadNotice && (
-              <div className="border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300">
+              <div className="border border-[#D3AB34]/40 bg-[#FDF8EC] px-4 py-3 text-xs text-[#7C5C10]">
                 {uploadNotice}
               </div>
             )}

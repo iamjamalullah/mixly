@@ -74,11 +74,11 @@ export function CollectionHeader({
     <>
       <header
         className={`${
-          floating ? 'fixed top-0 left-0 right-0 bg-transparent' : 'sticky top-0 bg-[#0f3d2c]'
+          floating ? 'fixed top-0 left-0 right-0 bg-transparent' : 'sticky top-0 bg-[#141210]'
         } z-40 w-full px-2 py-2.5 text-white sm:px-6`}
       >
-        {/* Green Gradient Pill Menu Bar */}
-        <div className="pointer-events-auto mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between rounded-2xl bg-gradient-to-r from-[#134e38] via-[#216b4c] to-[#478e6b] px-3 sm:px-5 shadow-md">
+        {/* Obsidian & Gold Gradient Pill Menu Bar */}
+        <div className="pointer-events-auto mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between rounded-2xl border border-[#D3AB34]/25 bg-gradient-to-r from-[#181615] via-[#26211B] to-[#362C1E] px-3 sm:px-5 shadow-md">
           {/* Left: Category Grid Drawer Trigger + Mixly Logo */}
           <div className="flex items-center gap-2.5 sm:gap-3">
             <button
@@ -98,7 +98,7 @@ export function CollectionHeader({
               <img
                 src={headerLogoUrl}
                 alt="Mixly"
-                className="h-6 sm:h-10 w-auto object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
+                className="h-9 sm:h-11 w-auto object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]"
               />
             </Link>
           </div>
@@ -144,7 +144,7 @@ export function CollectionHeader({
                       key={cat.id}
                       to={`/category/${cat.slug}`}
                       onClick={() => setCatDropdownOpen(false)}
-                      className="block px-4 py-2 text-xs font-medium uppercase tracking-wider text-neutral-700 hover:bg-emerald-50 hover:text-emerald-900"
+                      className="block px-4 py-2 text-xs font-medium uppercase tracking-wider text-neutral-700 hover:bg-[#FDF8EC] hover:text-[#8E6A12]"
                     >
                       {cat.name}
                     </Link>
@@ -203,7 +203,7 @@ export function CollectionHeader({
               className="relative flex h-9 w-9 items-center justify-center rounded-lg text-white/95 transition hover:bg-white/10 hover:text-white cursor-pointer"
             >
               <ShoppingCart className="h-[18px] w-[18px] stroke-[1.8]" />
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-emerald-500 px-1 text-[10px] font-bold text-white shadow-xs">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#D3AB34] px-1 text-[10px] font-bold text-[#181615] shadow-xs">
                 {bagCount}
               </span>
             </button>

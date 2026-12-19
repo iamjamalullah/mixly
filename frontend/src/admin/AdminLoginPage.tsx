@@ -32,7 +32,7 @@ export function AdminLoginPage({ onSuccess }: AdminLoginPageProps) {
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12 text-slate-900">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
         <div className="mb-8 text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-emerald-700">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#9A7418]">
             Mixly
           </p>
           <h1 className="mt-2 font-editorial text-3xl font-normal tracking-wide text-slate-900">
@@ -70,7 +70,7 @@ export function AdminLoginPage({ onSuccess }: AdminLoginPageProps) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin"
-                className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#B3881E] focus:outline-none"
               />
             </div>
           </div>
@@ -92,7 +92,7 @@ export function AdminLoginPage({ onSuccess }: AdminLoginPageProps) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#B3881E] focus:outline-none"
               />
             </div>
           </div>
@@ -100,7 +100,7 @@ export function AdminLoginPage({ onSuccess }: AdminLoginPageProps) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-[#134e38] py-3 text-xs font-semibold uppercase tracking-[0.22em] text-white transition hover:bg-[#0f3f2d] disabled:opacity-50 cursor-pointer"
+            className="w-full rounded-lg bg-[#181615] py-3 text-xs font-semibold uppercase tracking-[0.22em] text-white transition hover:bg-[#B3881E] disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Signing In...' : 'Sign In'}
           </button>
@@ -109,7 +109,7 @@ export function AdminLoginPage({ onSuccess }: AdminLoginPageProps) {
         <div className="mt-6 border-t border-slate-200 pt-5 text-center">
           <a
             href="/"
-            className="text-xs text-slate-500 underline-offset-4 hover:text-emerald-800 hover:underline"
+            className="text-xs text-slate-500 underline-offset-4 hover:text-[#8E6A12] hover:underline"
           >
             ← Return to Public Storefront
           </a>

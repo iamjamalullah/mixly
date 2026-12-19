@@ -255,10 +255,10 @@ export async function ensureCoreDefaults(): Promise<void> {
           '© 2026 Mixly. All rights reserved.',
           '#privacy-policy',
           '#terms-and-conditions',
-          '#F7F5F2',
-          '#1C1917',
-          '#6B6560',
-          '#134e38',
+          '#FAF8F4',
+          '#181615',
+          '#6B645C',
+          '#B3881E',
         ]
       )
     );
@@ -463,10 +463,10 @@ export async function seedDatabase(): Promise<void> {
         '© 2026 Hania Clothing Co. All rights reserved.',
         '#privacy-policy',
         '#terms-and-conditions',
-        '#F7F5F2',
-        '#1C1917',
-        '#6B6560',
-        '#4E2508',
+        '#FAF8F4',
+        '#181615',
+        '#6B645C',
+        '#B3881E',
       ]
     );
   }

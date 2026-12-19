@@ -1072,7 +1072,7 @@ export function ProductsManagerPanel() {
         </div>
       )}
       {success && (
-        <div className="border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300">
+        <div className="border border-[#D3AB34]/40 bg-[#FDF8EC] px-4 py-3 text-xs text-[#7C5C10]">
           {success}
         </div>
       )}
@@ -1104,7 +1104,7 @@ export function ProductsManagerPanel() {
                     <span
                       className={`px-1.5 py-0.5 text-[10px] uppercase tracking-wider ${
                         (p.status || 'active') === 'active'
-                          ? 'bg-emerald-500/15 text-emerald-300'
+                          ? 'bg-[#FDF8EC] text-[#8E6A12] border border-[#D3AB34]/40'
                           : 'bg-amber-500/15 text-amber-300'
                       }`}
                     >
@@ -1121,7 +1121,7 @@ export function ProductsManagerPanel() {
                   <p className="text-xs text-neutral-400">
                     PKR {p.price.toLocaleString()}
                     {p.compare_at_price && p.compare_at_price > p.price && (
-                      <span className="ml-2 text-emerald-400">
+                      <span className="ml-2 text-[#9A7418]">
                         (Actual: PKR {p.compare_at_price.toLocaleString()} ·{' '}
                         {Math.round(((p.compare_at_price - p.price) / p.compare_at_price) * 100)}% OFF)
                       </span>
@@ -1337,7 +1337,7 @@ export function ProductsManagerPanel() {
                         <div className="mb-1 flex items-center justify-between">
                           <label className="uppercase tracking-wider text-neutral-400">Slug *</label>
                           {slugStatus === 'available' && (
-                            <span className="text-[10px] text-emerald-400">Available</span>
+                            <span className="text-[10px] text-[#9A7418]">Available</span>
                           )}
                           {slugStatus === 'taken' && (
                             <span className="text-[10px] text-red-400">Already in use</span>
@@ -1431,7 +1431,7 @@ export function ProductsManagerPanel() {
                           className="w-full border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-white"
                         />
                         {discountPct !== null && (
-                          <p className="mt-1 text-[11px] font-semibold text-emerald-400">
+                          <p className="mt-1 text-[11px] font-semibold text-[#9A7418]">
                             {discountPct}% OFF (Save PKR {(parsedActual! - basePrice).toLocaleString()})
                           </p>
                         )}

@@ -5,25 +5,25 @@ import type { FooterSettings, FooterSettingsPayload } from '../types/hero';
 
 const COLOR_PRESETS = [
   {
-    name: 'Warm Ivory (Default)',
-    bg_color: '#F7F5F2',
-    text_color: '#1C1917',
-    muted_color: '#6B6560',
-    accent_color: '#4E2508',
+    name: 'Mixly Luxury Ivory & Gold (Default)',
+    bg_color: '#FAF8F4',
+    text_color: '#181615',
+    muted_color: '#6B645C',
+    accent_color: '#B3881E',
   },
   {
     name: 'Pure Editorial White',
     bg_color: '#FFFFFF',
-    text_color: '#111111',
+    text_color: '#181615',
     muted_color: '#666666',
-    accent_color: '#111111',
+    accent_color: '#181615',
   },
   {
-    name: 'SAYA Soft Mist',
-    bg_color: '#F6F6F8',
-    text_color: '#000000',
-    muted_color: '#696969',
-    accent_color: '#000000',
+    name: 'Obsidian & Gold',
+    bg_color: '#181615',
+    text_color: '#FAF8F4',
+    muted_color: '#A8A29E',
+    accent_color: '#D3AB34',
   },
 ];
 
@@ -93,7 +93,7 @@ export function FooterSettingsPanel() {
       )}
 
       {success && (
-        <div role="status" className="border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300">
+        <div role="status" className="border border-[#D3AB34]/40 bg-[#FDF8EC] px-4 py-3 text-xs text-[#7C5C10]">
           {success}
         </div>
       )}

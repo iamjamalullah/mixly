@@ -228,7 +228,7 @@ export function ProductCard({
             className="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-white/90 text-neutral-900 shadow-xs backdrop-blur-xs transition hover:bg-white disabled:opacity-40 cursor-pointer"
           >
             {justAdded ? (
-              <Check className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 text-emerald-700" />
+              <Check className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 text-[#9A7418]" />
             ) : (
               <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
             )}

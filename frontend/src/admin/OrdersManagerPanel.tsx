@@ -80,7 +80,7 @@ function getStatusBadgeClass(status: string): string {
     case 'out_for_delivery':
       return 'border-teal-200 bg-teal-50 text-teal-800';
     case 'delivered':
-      return 'border-emerald-200 bg-emerald-50 text-emerald-800';
+      return 'border-[#D3AB34]/50 bg-[#FDF8EC] text-[#7C5C10]';
     case 'cancelled':
       return 'border-red-200 bg-red-50 text-red-700';
     case 'returned':
@@ -301,17 +301,17 @@ export function OrdersManagerPanel() {
     win.document.write(`
       <html><head><title>Dispatch Slip - ${o.order_number}</title></head>
       <body style="font-family:system-ui,-apple-system,sans-serif;padding:32px;color:#0f172a;max-width:760px;margin:auto;">
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #134e38;padding-bottom:14px;margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #181615;padding-bottom:14px;margin-bottom:20px;">
           <div>
-            <h1 style="margin:0;color:#134e38;font-size:24px;letter-spacing:1px;">MIXLY</h1>
-            <p style="margin:2px 0 0;font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1.5px;">Official Branded Dispatch Slip</p>
+            <h1 style="margin:0;color:#181615;font-size:24px;letter-spacing:2px;">MIXLY</h1>
+            <p style="margin:2px 0 0;font-size:11px;color:#9A7418;text-transform:uppercase;letter-spacing:1.5px;">Official Branded Dispatch Slip</p>
           </div>
           <div style="text-align:right;">
             <p style="margin:0;font-size:16px;font-weight:700;font-family:monospace;">${o.order_number}</p>
             <p style="margin:2px 0 0;font-size:11px;color:#64748b;">Token: ${o.tracking_token}</p>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin-bottom:20px;font-size:13px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;background:#FAF8F4;border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin-bottom:20px;font-size:13px;">
           <div>
             <p style="margin:0 0 4px;font-size:11px;color:#64748b;text-transform:uppercase;">Customer &amp; Destination</p>
             <p style="margin:0;font-weight:600;">${o.customer_name}</p>
@@ -322,7 +322,7 @@ export function OrdersManagerPanel() {
             <p style="margin:0 0 4px;font-size:11px;color:#64748b;text-transform:uppercase;">Dispatch &amp; Payment</p>
             <p style="margin:0;">Courier: <strong>${o.delivery_courier || 'Manual'}</strong> ${o.tracking_number ? `(${o.tracking_number})` : ''}</p>
             <p style="margin:3px 0;">Payment: ${o.payment_method}</p>
-            <p style="margin:3px 0;font-size:15px;font-weight:700;color:#134e38;">COD Payable: Rs. ${o.cod_balance.toLocaleString()}</p>
+            <p style="margin:3px 0;font-size:15px;font-weight:700;color:#9A7418;">COD Payable: Rs. ${o.cod_balance.toLocaleString()}</p>
           </div>
         </div>
         <table style="width:100%;border-collapse:collapse;font-size:13px;">
@@ -340,7 +340,7 @@ export function OrdersManagerPanel() {
           <p style="margin:4px 0;">Subtotal: Rs. ${o.subtotal.toLocaleString()}</p>
           <p style="margin:4px 0;">Shipping: Rs. ${o.shipping_fee.toLocaleString()}</p>
           <p style="margin:4px 0;">Paid Advance: Rs. ${o.amount_paid.toLocaleString()}</p>
-          <p style="margin:8px 0 0;font-size:17px;font-weight:700;color:#134e38;">Total COD Collect: Rs. ${o.cod_balance.toLocaleString()}</p>
+          <p style="margin:8px 0 0;font-size:17px;font-weight:700;color:#181615;">Total COD Collect: Rs. ${o.cod_balance.toLocaleString()}</p>
         </div>
         <script>window.print();</script>
       </body></html>
@@ -353,7 +353,7 @@ export function OrdersManagerPanel() {
       key: 'all',
       label: 'TOTAL ORDERS',
       count: stats?.totalOrders ?? 0,
-      className: 'border-emerald-300 bg-emerald-50/40 text-slate-900',
+      className: 'border-[#D3AB34]/50 bg-[#FDF8EC]/60 text-slate-900',
       icon: null,
     },
     {
@@ -395,7 +395,7 @@ export function OrdersManagerPanel() {
       key: 'delivered',
       label: 'DELIVERED',
       count: stats?.deliveredOrders ?? 0,
-      className: 'border-emerald-200 bg-emerald-50/50 text-emerald-800',
+      className: 'border-[#D3AB34]/40 bg-[#FDF8EC]/70 text-[#7C5C10]',
       icon: CheckCircle2,
     },
     {
@@ -439,7 +439,7 @@ export function OrdersManagerPanel() {
 
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-700 shadow-2xs">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="h-2 w-2 rounded-full bg-[#D3AB34] animate-pulse" />
             <span className="font-medium">Live Database Connected</span>
             {lastSyncTime && (
               <span className="text-[11px] text-slate-400 tabular-nums">{lastSyncTime}</span>
@@ -450,7 +450,7 @@ export function OrdersManagerPanel() {
             type="button"
             onClick={() => loadOrders(true)}
             disabled={syncing}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-2xs hover:border-emerald-700 hover:text-emerald-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-2xs hover:border-[#B3881E] hover:text-[#8E6A12] cursor-pointer"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
             Sync Live Orders
@@ -459,7 +459,7 @@ export function OrdersManagerPanel() {
           <button
             type="button"
             onClick={exportCsv}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-2xs hover:border-emerald-700 hover:text-emerald-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-2xs hover:border-[#B3881E] hover:text-[#8E6A12] cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" />
             Export CSV
@@ -481,7 +481,7 @@ export function OrdersManagerPanel() {
                 setPage(1);
               }}
               className={`rounded-xl border p-3 text-left transition cursor-pointer ${card.className} ${
-                active ? 'ring-2 ring-emerald-700/60 shadow-xs' : 'hover:shadow-2xs'
+                active ? 'ring-2 ring-[#B3881E]/60 shadow-xs' : 'hover:shadow-2xs'
               }`}
             >
               <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider opacity-90">
@@ -498,7 +498,7 @@ export function OrdersManagerPanel() {
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h3 className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-800">
-            <Share2 className="h-3.5 w-3.5 text-emerald-700" />
+            <Share2 className="h-3.5 w-3.5 text-[#9A7418]" />
             Marketing Attribution &amp; Acquisition Sources
           </h3>
           <span className="text-[11px] text-slate-400">
@@ -555,7 +555,7 @@ export function OrdersManagerPanel() {
               setPage(1);
             }}
             placeholder="Search by order #, phone, name..."
-            className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#B3881E] focus:outline-none"
           />
         </div>
 
@@ -621,7 +621,7 @@ export function OrdersManagerPanel() {
             setStatusFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-emerald-700 focus:outline-none"
+          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-[#B3881E] focus:outline-none"
         >
           <option value="all">All Statuses</option>
           {STATUS_OPTIONS.map((st) => (
@@ -648,15 +648,15 @@ export function OrdersManagerPanel() {
 
       {/* Bulk Action Bar */}
       {selectedIds.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs">
-          <span className="font-semibold text-emerald-900">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D3AB34]/40 bg-[#FDF8EC] px-4 py-2.5 text-xs">
+          <span className="font-semibold text-[#7C5C10]">
             {selectedIds.length} order(s) selected
           </span>
           <div className="flex items-center gap-2">
             <select
               value={bulkStatus}
               onChange={(e) => setBulkStatus(e.target.value)}
-              className="rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs text-slate-800"
+              className="rounded-lg border border-[#D3AB34]/50 bg-white px-2.5 py-1.5 text-xs text-slate-800"
             >
               {STATUS_OPTIONS.map((st) => (
                 <option key={st} value={st}>
@@ -667,7 +667,7 @@ export function OrdersManagerPanel() {
             <button
               type="button"
               onClick={handleBulkApply}
-              className="rounded-lg bg-[#134e38] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0f3f2d] cursor-pointer"
+              className="rounded-lg bg-[#181615] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#B3881E] cursor-pointer"
             >
               Apply
             </button>
@@ -681,7 +681,7 @@ export function OrdersManagerPanel() {
         </div>
       )}
       {success && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">
+        <div className="rounded-xl border border-[#D3AB34]/40 bg-[#FDF8EC] px-4 py-3 text-xs text-[#7C5C10]">
           {success}
         </div>
       )}
@@ -903,7 +903,7 @@ export function OrdersManagerPanel() {
                     href={detailOrder.payment_screenshot}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-1 inline-block text-emerald-700 underline"
+                    className="mt-1 inline-block text-[#9A7418] underline"
                   >
                     View Payment Receipt →
                   </a>
@@ -980,7 +980,7 @@ export function OrdersManagerPanel() {
                     type="button"
                     disabled={savingDetail}
                     onClick={handleSaveDetail}
-                    className="shrink-0 rounded-lg bg-[#134e38] px-3 py-2 text-[11px] font-semibold text-white hover:bg-[#0f3f2d] disabled:opacity-50 cursor-pointer"
+                    className="shrink-0 rounded-lg bg-[#181615] px-3 py-2 text-[11px] font-semibold text-white hover:bg-[#B3881E] disabled:opacity-50 cursor-pointer"
                   >
                     Received Amount
                   </button>
@@ -1059,7 +1059,7 @@ export function OrdersManagerPanel() {
                 type="button"
                 disabled={savingDetail}
                 onClick={handleSaveDetail}
-                className="rounded-xl bg-[#134e38] px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#0f3f2d] disabled:opacity-50 cursor-pointer"
+                className="rounded-xl bg-[#181615] px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#B3881E] disabled:opacity-50 cursor-pointer"
               >
                 {savingDetail ? 'Saving...' : 'Save Changes'}
               </button>

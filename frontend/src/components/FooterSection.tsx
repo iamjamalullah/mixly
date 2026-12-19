@@ -233,7 +233,7 @@ export function FooterSection({ footer, fullScreen = false }: FooterSectionProps
                 </form>
 
                 {subscribeMsg && (
-                  <p className="text-xs font-medium text-emerald-700">{subscribeMsg}</p>
+                  <p className="text-xs font-medium text-[#9A7418]">{subscribeMsg}</p>
                 )}
                 {subscribeErr && (
                   <p className="text-xs font-medium text-red-700">{subscribeErr}</p>

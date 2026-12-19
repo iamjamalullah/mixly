@@ -180,8 +180,8 @@ export function CheckoutPage() {
           <div className="py-20 text-center text-sm text-neutral-500">Loading checkout...</div>
         ) : confirmedOrder ? (
           <div className="mx-auto max-w-2xl border border-neutral-200 bg-white p-8 text-center shadow-xs">
-            <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-600" />
-            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.25em] text-emerald-700">
+            <CheckCircle2 className="mx-auto h-14 w-14 text-[#C99E2C]" />
+            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#9A7418]">
               Order Confirmed
             </p>
             <h1 className="mt-2 font-editorial text-3xl sm:text-4xl text-neutral-950">
@@ -497,7 +497,7 @@ export function CheckoutPage() {
                   </span>
                 </div>
                 {discount > 0 && (
-                  <div className="flex justify-between text-emerald-700 font-medium">
+                  <div className="flex justify-between text-[#9A7418] font-medium">
                     <span>Direct Transfer Discount</span>
                     <span className="tabular-nums">- PKR {discount.toLocaleString()}</span>
                   </div>

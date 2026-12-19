@@ -139,7 +139,7 @@ export function TrackOrderPage() {
                     isTerminalNegative
                       ? 'bg-red-100 text-red-700'
                       : order.status === 'delivered'
-                      ? 'bg-emerald-100 text-emerald-800'
+                      ? 'bg-[#FDF8EC] text-[#8E6A12] border border-[#D3AB34]/40'
                       : 'bg-neutral-900 text-white'
                   }`}
                 >
@@ -194,12 +194,12 @@ export function TrackOrderPage() {
                         key={stage.key}
                         className={`flex items-center gap-2 border p-2.5 text-xs ${
                           reached
-                            ? 'border-emerald-600 bg-emerald-50/70 text-emerald-900 font-semibold'
+                            ? 'border-[#C99E2C] bg-[#FDF8EC] text-[#7C5C10] font-semibold'
                             : 'border-neutral-200 text-neutral-400'
                         }`}
                       >
                         {reached ? (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#C99E2C]" />
                         ) : idx === 4 ? (
                           <Truck className="h-4 w-4 shrink-0" />
                         ) : idx === 0 ? (

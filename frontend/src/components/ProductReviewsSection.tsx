@@ -172,7 +172,7 @@ export function ProductReviewsSection({
       {submitMsg && (
         <div
           role="status"
-          className="mt-5 border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs text-emerald-800"
+          className="mt-5 border border-[#D3AB34]/50 bg-[#FDF8EC] px-4 py-3 text-xs text-[#7C5C10]"
         >
           {submitMsg}
         </div>
@@ -398,7 +398,7 @@ export function ProductReviewsSection({
                 <div className="flex items-center gap-2 text-xs text-neutral-600">
                   <span className="font-medium text-neutral-800">{r.customer_name}</span>
                   {r.verified_purchase && (
-                    <span className="inline-flex items-center gap-1 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                    <span className="inline-flex items-center gap-1 bg-[#FDF8EC] px-2 py-0.5 text-[10px] font-medium text-[#8E6A12]">
                       <CheckCircle2 className="h-3 w-3" />
                       Verified Purchase
                     </span>

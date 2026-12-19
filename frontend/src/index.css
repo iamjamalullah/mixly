@@ -174,13 +174,13 @@
 
 .admin-light-scope button.bg-white,
 .admin-light-scope a.bg-white {
-  background-color: #134e38 !important;
+  background-color: #181615 !important;
   color: #ffffff !important;
 }
 
 .admin-light-scope button.bg-white:hover,
 .admin-light-scope a.bg-white:hover {
-  background-color: #0f3f2d !important;
+  background-color: #b3881e !important;
 }
 
 .admin-light-scope input,

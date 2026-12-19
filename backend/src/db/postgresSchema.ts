@@ -49,10 +49,10 @@ CREATE TABLE IF NOT EXISTS footer_settings (
   copyright_text TEXT NOT NULL DEFAULT '',
   privacy_policy_url TEXT NOT NULL DEFAULT '#privacy-policy',
   terms_url TEXT NOT NULL DEFAULT '#terms-of-use',
-  bg_color TEXT NOT NULL DEFAULT '#F7F5F2',
-  text_color TEXT NOT NULL DEFAULT '#1C1917',
-  muted_color TEXT NOT NULL DEFAULT '#6B6560',
-  accent_color TEXT NOT NULL DEFAULT '#4E2508',
+  bg_color TEXT NOT NULL DEFAULT '#FAF8F4',
+  text_color TEXT NOT NULL DEFAULT '#181615',
+  muted_color TEXT NOT NULL DEFAULT '#6B645C',
+  accent_color TEXT NOT NULL DEFAULT '#B3881E',
   updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 

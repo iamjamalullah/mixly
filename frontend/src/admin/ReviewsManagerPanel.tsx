@@ -150,8 +150,8 @@ export function ReviewsManagerPanel() {
           <p className="mt-1 text-2xl font-semibold text-amber-300">{stats.pending}</p>
         </div>
         <div className="border border-neutral-800 bg-neutral-900/50 p-4">
-          <p className="text-[10px] uppercase tracking-wider text-emerald-400">Approved</p>
-          <p className="mt-1 text-2xl font-semibold text-emerald-300">{stats.approved}</p>
+          <p className="text-[10px] uppercase tracking-wider text-[#9A7418]">Approved</p>
+          <p className="mt-1 text-2xl font-semibold text-[#B3881E]">{stats.approved}</p>
         </div>
         <div className="border border-neutral-800 bg-neutral-900/50 p-4">
           <p className="text-[10px] uppercase tracking-wider text-red-400">Rejected</p>
@@ -171,7 +171,7 @@ export function ReviewsManagerPanel() {
         </div>
       )}
       {success && (
-        <div className="border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300">
+        <div className="border border-[#D3AB34]/40 bg-[#FDF8EC] px-4 py-3 text-xs text-[#7C5C10]">
           {success}
         </div>
       )}
@@ -233,7 +233,7 @@ export function ReviewsManagerPanel() {
             <button
               type="button"
               onClick={() => handleBulk('approved')}
-              className="bg-emerald-600 px-3 py-1.5 font-semibold text-white cursor-pointer"
+              className="bg-[#181615] px-3 py-1.5 font-semibold text-white hover:bg-[#B3881E] cursor-pointer"
             >
               Bulk Approve ({selectedIds.length})
             </button>
@@ -318,7 +318,7 @@ export function ReviewsManagerPanel() {
                   </td>
                   <td className="p-3">
                     {r.verified_purchase ? (
-                      <span className="text-emerald-400">Verified</span>
+                      <span className="text-[#9A7418]">Verified</span>
                     ) : (
                       <span className="text-neutral-500">Guest</span>
                     )}
@@ -327,7 +327,7 @@ export function ReviewsManagerPanel() {
                     <span
                       className={`inline-block px-2 py-0.5 text-[10px] uppercase tracking-wider border ${
                         r.status === 'approved'
-                          ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+                          ? 'border-[#D3AB34]/40 bg-[#FDF8EC] text-[#8E6A12]'
                           : r.status === 'rejected'
                           ? 'border-red-500/30 bg-red-500/15 text-red-300'
                           : 'border-amber-500/30 bg-amber-500/15 text-amber-300'
@@ -342,7 +342,7 @@ export function ReviewsManagerPanel() {
                         type="button"
                         title="Approve"
                         onClick={() => handleQuickModerate(r.id, 'approved')}
-                        className="p-1.5 text-emerald-400 hover:bg-neutral-800 cursor-pointer"
+                        className="p-1.5 text-[#9A7418] hover:bg-neutral-800 cursor-pointer"
                       >
                         <Check className="h-3.5 w-3.5" />
                       </button>

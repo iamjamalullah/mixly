@@ -14,20 +14,20 @@ interface CollectionHeaderProps {
 }
 
 export function CollectionHeader({
-  logoUrl = '/uploads/logos/mixly-logo-white.webp',
+  logoUrl = '/uploads/logos/mixly-logo-white.webp?v=3',
   wishlistCount = 0,
   bagCount = 0,
   onOpenBag,
   floating = false,
   initialCategories,
 }: CollectionHeaderProps) {
-  // Header sits on the dark green gradient bar, so it uses the white logo.
+  // Header sits on the dark luxury gradient bar, so it uses the pure white logo.
   const headerLogoUrl =
     !logoUrl ||
     logoUrl.includes('save-and-smile-logo') ||
     logoUrl.includes('hania-logo') ||
-    /\/mixly-logo\.(webp|png|jpe?g)$/i.test(logoUrl)
-      ? '/uploads/logos/mixly-logo-white.webp'
+    /\/mixly-logo(-white)?\.(webp|png|jpe?g)(\?.*)?$/i.test(logoUrl)
+      ? '/uploads/logos/mixly-logo-white.webp?v=3'
       : logoUrl;
   const navigate = useNavigate();
   const [categories, setCategories] = useState<CategoryRef[]>([]);

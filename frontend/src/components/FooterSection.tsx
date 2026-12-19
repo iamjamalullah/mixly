@@ -59,8 +59,9 @@ export function FooterSection({ footer, fullScreen = false }: FooterSectionProps
   const footerLogoUrl =
     !footer.logo_url ||
     footer.logo_url.includes('hania-logo') ||
-    footer.logo_url.includes('save-and-smile-logo')
-      ? '/uploads/logos/mixly-logo.webp'
+    footer.logo_url.includes('save-and-smile-logo') ||
+    /\/mixly-logo\.(webp|png|jpe?g)$/i.test(footer.logo_url)
+      ? '/uploads/logos/mixly-logo.webp?v=3'
       : footer.logo_url;
 
   const handleSubscribe = async (e: FormEvent) => {

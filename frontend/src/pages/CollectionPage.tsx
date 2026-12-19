@@ -177,13 +177,13 @@ export function CollectionPage() {
 
   const canonicalRoute = isCategoryRoute ? `/category/${slug}` : `/collections/${slug}`;
   const categorySeoTitle = collection
-    ? `${collection.name} — Shop Online in Pakistan | Mixly`
-    : 'Shop Categories | Mixly Pakistan';
+    ? `${collection.name} — Luxury Collection | Mixly Pakistan`
+    : 'Luxury Collections | Mixly Pakistan';
   const categorySeoDesc =
     collection?.description ||
     (collection
-      ? `Browse ${collection.name} at Mixly Pakistan. Shop quality everyday essentials and gadgets in PKR with Cash on Delivery and nationwide delivery.`
-      : 'Browse product categories at Mixly Pakistan.');
+      ? `Explore ${collection.name} at Mixly Pakistan. Shop 100% pure leather wallets, ladies purses, belts, signature fragrances, and luxury watches in PKR with nationwide Cash on Delivery.`
+      : 'Explore luxury leather wallets, ladies purses, belts, fragrances, and watches at Mixly Pakistan.');
 
   const collectionJsonLd = collection
     ? [

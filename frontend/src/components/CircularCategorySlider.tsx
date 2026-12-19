@@ -240,11 +240,11 @@ export function CircularCategorySlider({
               }}
               className={`absolute w-[156px] sm:w-[230px] md:w-[265px] overflow-hidden rounded-2xl border bg-white pt-3 sm:pt-5 cursor-pointer ${
                 isCenter
-                  ? 'border-teal-600/40 shadow-[0_20px_50px_rgba(0,0,0,0.14)]'
+                  ? 'border-[#D3AB34]/60 shadow-[0_20px_50px_rgba(0,0,0,0.14)]'
                   : 'border-neutral-200/80 shadow-[0_12px_30px_rgba(0,0,0,0.08)]'
               }`}
             >
-              <div className="mx-auto aspect-square w-[112px] sm:w-[168px] md:w-[192px] overflow-hidden rounded-full border-2 border-teal-600 bg-neutral-50 p-0.5 shadow-xs">
+              <div className="mx-auto aspect-square w-[112px] sm:w-[168px] md:w-[192px] overflow-hidden rounded-full border-2 border-[#C99E2C] bg-neutral-50 p-0.5 shadow-xs">
                 {imgSrc ? (
                   <img
                     src={imgSrc}
@@ -254,7 +254,7 @@ export function CircularCategorySlider({
                     className="h-full w-full rounded-full object-cover object-top transition-transform duration-500 hover:scale-105"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center rounded-full bg-teal-50 text-base font-semibold text-teal-800">
+                  <div className="flex h-full w-full items-center justify-center rounded-full bg-[#FDF8EC] text-base font-semibold text-[#8E6A12]">
                     {cat.name.slice(0, 2).toUpperCase()}
                   </div>
                 )}

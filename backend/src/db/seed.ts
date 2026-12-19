@@ -243,7 +243,7 @@ export async function ensureCoreDefaults(): Promise<void> {
         [
           '/uploads/logos/mixly-logo.webp',
           JSON.stringify(logos),
-          'Mixly — Everyday smart gadgets, home organizers, fashion essentials, and lifestyle products delivered across Pakistan.',
+          'Mixly — A luxury house of 100% pure leather wallets, ladies purses, handcrafted belts, signature fragrances, and timeless watches delivered across Pakistan.',
           JSON.stringify(columns),
           'info@mixly.pk',
           '0333 7221552',

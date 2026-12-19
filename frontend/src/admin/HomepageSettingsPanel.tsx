@@ -138,7 +138,7 @@ export function HomepageSettingsPanel() {
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#181615] px-4 py-2 text-xs font-semibold text-white hover:bg-[#B3881E] disabled:opacity-60"
           >
             <Save className="h-3.5 w-3.5" />
             {saving ? 'Saving...' : 'Save Settings'}
@@ -180,7 +180,7 @@ export function HomepageSettingsPanel() {
                     type="checkbox"
                     checked={sec.enabled}
                     onChange={(e) => updateSection(idx, { enabled: e.target.checked })}
-                    className="h-3.5 w-3.5 accent-teal-700"
+                    className="h-3.5 w-3.5 accent-[#B3881E]"
                   />
                   {sec.enabled ? 'Enabled' : 'Disabled'}
                 </label>
@@ -225,7 +225,7 @@ export function HomepageSettingsPanel() {
                   type="text"
                   value={sec.title}
                   onChange={(e) => updateSection(idx, { title: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#B3881E] focus:outline-none"
                 />
               </div>
 
@@ -237,7 +237,7 @@ export function HomepageSettingsPanel() {
                   type="text"
                   value={sec.subtitle}
                   onChange={(e) => updateSection(idx, { subtitle: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#B3881E] focus:outline-none"
                 />
               </div>
 
@@ -250,7 +250,7 @@ export function HomepageSettingsPanel() {
                   onChange={(e) =>
                     updateSection(idx, { source: e.target.value as HomepageSectionSource })
                   }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#B3881E] focus:outline-none"
                 >
                   {SOURCE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -268,7 +268,7 @@ export function HomepageSettingsPanel() {
                   <select
                     value={sec.category_slug || ''}
                     onChange={(e) => updateSection(idx, { category_slug: e.target.value })}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#B3881E] focus:outline-none"
                   >
                     <option value="">-- Choose Category --</option>
                     {categories.map((c) => (
@@ -289,7 +289,7 @@ export function HomepageSettingsPanel() {
                   onChange={(e) =>
                     updateSection(idx, { layout: e.target.value as HomepageSectionLayout })
                   }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#B3881E] focus:outline-none"
                 >
                   {LAYOUT_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -313,7 +313,7 @@ export function HomepageSettingsPanel() {
                   onChange={(e) =>
                     updateSection(idx, { items_per_page: Number(e.target.value) || 8 })
                   }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#B3881E] focus:outline-none"
                 />
               </div>
 
@@ -330,7 +330,7 @@ export function HomepageSettingsPanel() {
                     onChange={(e) =>
                       updateSection(idx, { scroll_speed_seconds: Number(e.target.value) || 32 })
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#B3881E] focus:outline-none"
                   />
                 </div>
               )}

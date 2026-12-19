@@ -78,7 +78,7 @@ export function RecommendedProductsCarousel({
             type="button"
             aria-label="Previous recommended products"
             onClick={() => scrollByCards(-1)}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-800 hover:border-teal-700 hover:text-teal-800 cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-800 hover:border-[#B3881E] hover:text-[#8E6A12] cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -86,7 +86,7 @@ export function RecommendedProductsCarousel({
             type="button"
             aria-label="Next recommended products"
             onClick={() => scrollByCards(1)}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-800 hover:border-teal-700 hover:text-teal-800 cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-800 hover:border-[#B3881E] hover:text-[#8E6A12] cursor-pointer"
           >
             <ChevronRight className="h-4 w-4" />
           </button>

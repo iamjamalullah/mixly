@@ -127,9 +127,9 @@ seoRouter.get('/feed.xml', async (_req, res) => {
   const feedXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
   <channel>
-    <title>Mixly Pakistan Product Catalog</title>
+    <title>Mixly Pakistan — Luxury Leather Goods, Fragrances &amp; Watches</title>
     <link>${CANONICAL_ORIGIN}</link>
-    <description>Everyday essentials, electronics, bags, and household products at Mixly Pakistan.</description>
+    <description>100% pure leather wallets, ladies purses, handcrafted leather belts, signature fragrances, and luxury watches at Mixly Pakistan.</description>
 ${itemsXml}
   </channel>
 </rss>

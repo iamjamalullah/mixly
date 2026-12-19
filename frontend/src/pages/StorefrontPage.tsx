@@ -115,28 +115,42 @@ export function StorefrontPage() {
     () => [
       {
         '@context': 'https://schema.org',
-        '@type': 'Organization',
+        '@type': 'Store',
         name: 'Mixly Pakistan',
         url: CANONICAL_ORIGIN,
         logo: `${CANONICAL_ORIGIN}/uploads/logos/mixly-logo.webp`,
+        image: `${CANONICAL_ORIGIN}/uploads/logos/mixly-logo.webp`,
+        description:
+          'Mixly Pakistan — Luxury house of 100% pure leather wallets, ladies purses, handcrafted leather belts, signature fragrances, and timeless watches.',
+        priceRange: 'PKR',
         email: footer?.contact_email || 'info@mixly.pk',
         telephone: footer?.contact_phone || '0333 7221552',
+        address: {
+          '@type': 'PostalAddress',
+          addressCountry: 'PK',
+        },
       },
       {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
         name: 'Mixly Pakistan',
         url: CANONICAL_ORIGIN,
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${CANONICAL_ORIGIN}/category/${firstCategorySlug}?search={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
       },
     ],
-    [footer?.contact_email, footer?.contact_phone]
+    [footer?.contact_email, footer?.contact_phone, firstCategorySlug]
   );
 
   return (
     <div className="min-h-screen bg-white text-neutral-900">
       <SeoHead
-        title="Mixly Pakistan | Online Shopping for Everyday Essentials"
-        description="Discover everyday essentials, smart electronic gadgets, bags, and household organizers at Mixly Pakistan. Shop online with Cash on Delivery and nationwide delivery."
+        title="Mixly Pakistan | 100% Pure Leather Wallets, Ladies Purses, Belts, Fragrances & Watches"
+        description="Discover Mixly Pakistan — a luxury house of 100% pure leather wallets, ladies purses, handcrafted leather belts, signature fragrances, and timeless watches. Nationwide Cash on Delivery across Pakistan."
+        keywords="Mixly Pakistan, 100% pure leather wallet, ladies leather purse, genuine leather belt, luxury fragrances Pakistan, luxury watches Pakistan"
         canonicalPath="/"
         ogImage={slides[0]?.desktop_image || '/uploads/logos/mixly-logo.webp'}
         jsonLd={homepageJsonLd}
@@ -178,21 +192,22 @@ export function StorefrontPage() {
             />
           ))}
 
-        {/* Brand Introduction & Pakistan Shopping Trust Section (Primary H1 + Internal Links) */}
+        {/* Brand Introduction & Luxury Heritage Section (Primary H1 + Internal Links) */}
         <section
           aria-label="About Mixly Pakistan"
-          className="border-t border-neutral-200 bg-neutral-50/70 px-4 py-12 sm:px-8 sm:py-14"
+          className="border-t border-[#D3AB34]/20 bg-[#FAF8F4] px-4 py-12 sm:px-8 sm:py-14"
         >
           <div className="mx-auto max-w-5xl text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-teal-800">
-              Online Shopping in Pakistan
+            <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#9A7418]">
+              Mixly Atelier · Luxury Leather, Fragrances &amp; Timepieces
             </p>
-            <h1 className="mt-2 font-editorial text-2xl sm:text-4xl font-normal tracking-wide text-neutral-950">
-              Mixly Pakistan — Smart Gadgets, Household Organizers &amp; Everyday Essentials
+            <h1 className="mt-2 font-editorial text-2xl sm:text-4xl font-normal tracking-wide text-[#181615]">
+              Mixly Pakistan — 100% Pure Leather Wallets, Ladies Purses, Belts, Fragrances &amp; Watches
             </h1>
-            <p className="mx-auto mt-3 max-w-3xl text-xs sm:text-sm leading-relaxed text-neutral-600">
-              Shop practical household storage solutions, electronic accessories, and everyday bags
-              priced clearly in PKR with Cash on Delivery and nationwide shipping across Pakistan.
+            <p className="mx-auto mt-3 max-w-3xl text-xs sm:text-sm leading-relaxed text-[#575049]">
+              Crafted for timeless elegance. Explore 100% pure leather wallets, designer ladies purses,
+              handcrafted leather belts, signature fragrances, and luxury watches — priced clearly in PKR
+              with Cash on Delivery and nationwide shipping across Pakistan.
             </p>
             {categories.length > 0 && (
               <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
@@ -200,14 +215,14 @@ export function StorefrontPage() {
                   <Link
                     key={cat.id}
                     to={`/category/${cat.slug}`}
-                    className="rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-medium text-neutral-800 transition hover:border-teal-700 hover:text-teal-800"
+                    className="rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-medium text-neutral-800 transition hover:border-[#B3881E] hover:text-[#8E6A12]"
                   >
                     {cat.name}
                   </Link>
                 ))}
                 <Link
                   to="/shipping-delivery"
-                  className="rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-medium text-neutral-800 transition hover:border-teal-700 hover:text-teal-800"
+                  className="rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-medium text-neutral-800 transition hover:border-[#B3881E] hover:text-[#8E6A12]"
                 >
                   Shipping &amp; Delivery
                 </Link>

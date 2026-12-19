@@ -130,7 +130,7 @@ export function HomepageProductSection({
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
             {section.subtitle && (
-              <p className="text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.26em] text-teal-700">
+              <p className="text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.26em] text-[#9A7418]">
                 {section.subtitle}
               </p>
             )}
@@ -144,7 +144,7 @@ export function HomepageProductSection({
               type="button"
               onClick={() => scrollByCards(-1)}
               aria-label={`Previous ${section.title}`}
-              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 hover:border-teal-700 hover:text-teal-800"
+              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 hover:border-[#B3881E] hover:text-[#8E6A12]"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -152,7 +152,7 @@ export function HomepageProductSection({
               type="button"
               onClick={() => scrollByCards(1)}
               aria-label={`Next ${section.title}`}
-              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 hover:border-teal-700 hover:text-teal-800"
+              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 hover:border-[#B3881E] hover:text-[#8E6A12]"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -250,7 +250,7 @@ export function HomepageProductSection({
             onClick={() =>
               setVisibleCount((prev) => Math.min(sectionProducts.length, prev + batchSize))
             }
-            className="inline-flex items-center justify-center rounded-full border border-neutral-900 bg-neutral-950 px-8 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-teal-800 hover:border-teal-800 cursor-pointer"
+            className="inline-flex items-center justify-center rounded-full border border-[#181615] bg-[#181615] px-8 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#B3881E] hover:border-[#B3881E] cursor-pointer"
           >
             See More
           </button>

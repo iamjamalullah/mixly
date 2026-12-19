@@ -5,6 +5,7 @@ export const CANONICAL_ORIGIN = 'https://mixly.pk';
 export interface SeoHeadProps {
   title: string;
   description: string;
+  keywords?: string;
   canonicalPath?: string;
   robots?: string;
   ogType?: 'website' | 'product' | 'article';
@@ -49,6 +50,7 @@ function upsertCanonical(href: string): void {
 export function SeoHead({
   title,
   description,
+  keywords,
   canonicalPath = '/',
   robots = 'index, follow',
   ogType = 'website',
@@ -57,6 +59,7 @@ export function SeoHead({
 }: SeoHeadProps) {
   const cleanTitle = normalizeBrandText(title);
   const cleanDesc = normalizeBrandText(description).slice(0, 320);
+  const cleanKeywords = keywords ? normalizeBrandText(keywords) : '';
   const canonicalUrl = toAbsoluteCanonical(canonicalPath);
   const absImage = toAbsoluteCanonical(ogImage || '/uploads/logos/mixly-logo.webp');
   const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd) : '';
@@ -64,6 +67,9 @@ export function SeoHead({
   useEffect(() => {
     document.title = cleanTitle;
     upsertMeta('name', 'description', cleanDesc);
+    if (cleanKeywords) {
+      upsertMeta('name', 'keywords', cleanKeywords);
+    }
     upsertMeta('name', 'robots', robots);
     upsertCanonical(canonicalUrl);
 
@@ -74,6 +80,7 @@ export function SeoHead({
     upsertMeta('property', 'og:description', cleanDesc);
     upsertMeta('property', 'og:url', canonicalUrl);
     upsertMeta('property', 'og:image', absImage);
+    upsertMeta('property', 'og:image:alt', cleanTitle);
 
     upsertMeta('name', 'twitter:card', 'summary_large_image');
     upsertMeta('name', 'twitter:title', cleanTitle);

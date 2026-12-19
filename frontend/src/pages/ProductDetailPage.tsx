@@ -342,7 +342,7 @@ export function ProductDetailPage() {
             product.subtitle || product.description || 'Shop online with nationwide delivery.'
           }`
         ).slice(0, 300)
-    : 'View product details and price in PKR at Mixly Pakistan.';
+    : 'Explore luxury pure leather wallets, ladies purses, belts, fragrances, and watches in PKR at Mixly Pakistan.';
 
   const pdpCanonical = product ? `/products/${product.slug}` : `/products/${slug}`;
   const pdpPrimaryImg = galleryImages[0]?.image_url || '/uploads/logos/mixly-logo.webp';
@@ -360,6 +360,7 @@ export function ProductDetailPage() {
           image: galleryImages.map((im) => toAbsoluteCanonical(im.image_url)),
           description: normalizeBrandText(product.description || product.subtitle || product.name),
           sku: activeVariant?.sku || product.product_code,
+          category: pdpCategoryName,
           brand: {
             '@type': 'Brand',
             name:
@@ -376,6 +377,10 @@ export function ProductDetailPage() {
               ? 'https://schema.org/InStock'
               : 'https://schema.org/OutOfStock',
             itemCondition: 'https://schema.org/NewCondition',
+            seller: {
+              '@type': 'Organization',
+              name: 'Mixly Pakistan',
+            },
           },
           ...(reviewSummary.totalApproved > 0
             ? {

@@ -34,7 +34,7 @@ const PAGE_META: Record<
     title: 'About Us | Mixly Pakistan',
     h1: 'About Mixly Pakistan',
     description:
-      'Learn about Mixly Pakistan — your online store for everyday smart gadgets, household organizers, bags, and electronics delivered across Pakistan.',
+      'Discover Mixly Pakistan — a luxury house of 100% pure leather wallets, ladies purses, handcrafted leather belts, signature fragrances, and timeless watches.',
   },
   contact: {
     path: '/contact',
@@ -178,15 +178,15 @@ export function InfoPage({ kind }: InfoPageProps) {
           {kind === 'about' && (
             <>
               <p>
-                Mixly Pakistan is an online shopping destination focused on practical everyday
-                essentials, smart electronic accessories, home and kitchen organizers, and travel
-                bags — priced transparently in Pakistani Rupees (PKR) and dispatched nationwide from{' '}
-                {originCity}.
+                Mixly Pakistan is a luxury lifestyle house dedicated to timeless craftsmanship —
+                offering 100% pure leather wallets, designer ladies purses, handcrafted leather belts,
+                signature long-lasting fragrances, and refined watches, priced transparently in
+                Pakistani Rupees (PKR) and dispatched nationwide from {originCity}.
               </p>
               <p>
-                Our goal is straightforward: offer useful, inspected products with clear product
-                details, straightforward Cash on Delivery (COD) and direct transfer options, and
-                responsive customer support at {contactEmail} and {contactPhone}.
+                Every piece is curated and inspected for enduring quality, presented with luxury
+                packaging, Cash on Delivery (COD) and direct transfer convenience, and dedicated
+                client concierge support at {contactEmail} and {contactPhone}.
               </p>
             </>
           )}
@@ -200,13 +200,13 @@ export function InfoPage({ kind }: InfoPageProps) {
               <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-6 space-y-2">
                 <p>
                   <strong>Email:</strong>{' '}
-                  <a href={`mailto:${contactEmail}`} className="text-teal-800 underline">
+                  <a href={`mailto:${contactEmail}`} className="text-[#9A7418] underline">
                     {contactEmail}
                   </a>
                 </p>
                 <p>
                   <strong>Phone / WhatsApp:</strong>{' '}
-                  <a href={`tel:${contactPhone.replace(/\s+/g, '')}`} className="text-teal-800 underline">
+                  <a href={`tel:${contactPhone.replace(/\s+/g, '')}`} className="text-[#9A7418] underline">
                     {contactPhone}
                   </a>
                 </p>
@@ -219,7 +219,7 @@ export function InfoPage({ kind }: InfoPageProps) {
               </div>
               <p>
                 You can also{' '}
-                <Link to="/track-order" className="text-teal-800 underline font-medium">
+                <Link to="/track-order" className="text-[#9A7418] underline font-medium">
                   track your order online
                 </Link>{' '}
                 anytime using your order number.
@@ -263,7 +263,7 @@ export function InfoPage({ kind }: InfoPageProps) {
                 </h2>
                 <p className="mt-1">
                   Visit our{' '}
-                  <Link to="/track-order" className="text-teal-800 underline font-medium">
+                  <Link to="/track-order" className="text-[#9A7418] underline font-medium">
                     Track Order page
                   </Link>{' '}
                   and enter your order number to check live dispatch status.
@@ -292,7 +292,7 @@ export function InfoPage({ kind }: InfoPageProps) {
               </ul>
               <p>
                 Once dispatched, you can follow your shipment progress on the{' '}
-                <Link to="/track-order" className="text-teal-800 underline font-medium">
+                <Link to="/track-order" className="text-[#9A7418] underline font-medium">
                   Order Tracking page
                 </Link>
                 .
@@ -357,7 +357,7 @@ export function InfoPage({ kind }: InfoPageProps) {
                 <Link
                   key={cat.id}
                   to={`/category/${cat.slug}`}
-                  className="rounded-full border border-neutral-200 px-4 py-2 text-xs font-medium text-neutral-800 hover:border-teal-700 hover:text-teal-800"
+                  className="rounded-full border border-neutral-200 px-4 py-2 text-xs font-medium text-neutral-800 hover:border-[#B3881E] hover:text-[#8E6A12]"
                 >
                   {cat.name}
                 </Link>

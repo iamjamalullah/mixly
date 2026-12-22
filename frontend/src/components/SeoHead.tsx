@@ -59,7 +59,9 @@ export function SeoHead({
 }: SeoHeadProps) {
   const cleanTitle = normalizeBrandText(title);
   const cleanDesc = normalizeBrandText(description).slice(0, 320);
-  const cleanKeywords = keywords ? normalizeBrandText(keywords) : '';
+  const cleanKeywords = keywords
+    ? normalizeBrandText(keywords)
+    : 'Mixly Pakistan, 100% pure leather wallet, ladies leather purse, genuine leather belt, luxury fragrances Pakistan, luxury watches Pakistan';
   const canonicalUrl = toAbsoluteCanonical(canonicalPath);
   const absImage = toAbsoluteCanonical(ogImage || '/uploads/logos/mixly-logo.webp');
   const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd) : '';
@@ -67,9 +69,7 @@ export function SeoHead({
   useEffect(() => {
     document.title = cleanTitle;
     upsertMeta('name', 'description', cleanDesc);
-    if (cleanKeywords) {
-      upsertMeta('name', 'keywords', cleanKeywords);
-    }
+    upsertMeta('name', 'keywords', cleanKeywords);
     upsertMeta('name', 'robots', robots);
     upsertCanonical(canonicalUrl);
 
@@ -105,7 +105,7 @@ export function SeoHead({
         document.head.appendChild(script);
       }
     }
-  }, [cleanTitle, cleanDesc, robots, canonicalUrl, ogType, absImage, serializedJsonLd]);
+  }, [cleanTitle, cleanDesc, cleanKeywords, robots, canonicalUrl, ogType, absImage, serializedJsonLd]);
 
   return null;
 }

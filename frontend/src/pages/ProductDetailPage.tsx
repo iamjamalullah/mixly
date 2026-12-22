@@ -360,6 +360,7 @@ export function ProductDetailPage() {
           image: galleryImages.map((im) => toAbsoluteCanonical(im.image_url)),
           description: normalizeBrandText(product.description || product.subtitle || product.name),
           sku: activeVariant?.sku || product.product_code,
+          mpn: activeVariant?.sku || product.product_code,
           category: pdpCategoryName,
           brand: {
             '@type': 'Brand',
@@ -373,6 +374,7 @@ export function ProductDetailPage() {
             url: toAbsoluteCanonical(pdpCanonical),
             priceCurrency: 'PKR',
             price: Number(displayPrice).toFixed(2),
+            priceValidUntil: `${new Date().getFullYear() + 1}-12-31`,
             availability: isAvailable
               ? 'https://schema.org/InStock'
               : 'https://schema.org/OutOfStock',
@@ -380,6 +382,35 @@ export function ProductDetailPage() {
             seller: {
               '@type': 'Organization',
               name: 'Mixly Pakistan',
+            },
+            shippingDetails: {
+              '@type': 'OfferShippingDetails',
+              shippingDestination: {
+                '@type': 'DefinedRegion',
+                addressCountry: 'PK',
+              },
+              deliveryTime: {
+                '@type': 'ShippingDeliveryTime',
+                handlingTime: {
+                  '@type': 'QuantitativeValue',
+                  minValue: 0,
+                  maxValue: 1,
+                  unitCode: 'DAY',
+                },
+                transitTime: {
+                  '@type': 'QuantitativeValue',
+                  minValue: 2,
+                  maxValue: 5,
+                  unitCode: 'DAY',
+                },
+              },
+            },
+            hasMerchantReturnPolicy: {
+              '@type': 'MerchantReturnPolicy',
+              applicableCountry: 'PK',
+              returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+              merchantReturnDays: 7,
+              returnMethod: 'https://schema.org/ReturnByMail',
             },
           },
           ...(reviewSummary.totalApproved > 0
@@ -419,6 +450,11 @@ export function ProductDetailPage() {
       <SeoHead
         title={pdpSeoTitle}
         description={pdpSeoDesc}
+        keywords={
+          product
+            ? `${product.name}, ${pdpCategoryName}, Mixly Pakistan, pure leather, luxury accessories Pakistan`
+            : undefined
+        }
         canonicalPath={pdpCanonical}
         ogType="product"
         ogImage={pdpPrimaryImg}

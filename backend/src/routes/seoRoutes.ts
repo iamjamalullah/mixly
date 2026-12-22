@@ -118,8 +118,10 @@ seoRouter.get('/feed.xml', async (_req, res) => {
       <g:availability>${availability}</g:availability>
       <g:price>${Number(regularPrice).toFixed(2)} PKR</g:price>${salePriceLine}
       <g:brand>${escapeXml(p.brand && !/save\s*&\s*smile/i.test(p.brand) ? p.brand : 'Mixly')}</g:brand>
+      <g:mpn>${escapeXml(p.product_code || String(p.id))}</g:mpn>
+      <g:identifier_exists>no</g:identifier_exists>
       <g:condition>new</g:condition>
-      <g:product_type>${escapeXml(p.category || 'General')}</g:product_type>
+      <g:product_type>${escapeXml(p.category || 'Luxury Accessories')}</g:product_type>
     </item>`;
     })
     .join('\n');

@@ -143,6 +143,45 @@ export function InfoPage({ kind }: InfoPageProps) {
           url: `${CANONICAL_ORIGIN}${meta.path}`,
           description: meta.description,
         }
+      : kind === 'faq'
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'How do I place an order on Mixly Pakistan?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Browse any category, select your product options, click Add to Bag or Buy Now, and complete checkout with your shipping city and address in Pakistan.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'What payment methods are accepted?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Mixly supports Cash on Delivery (COD) across Pakistan as well as Direct Bank / Mobile Wallet Transfer shown during checkout.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'How much are delivery charges?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: `Standard delivery within ${originCity} is PKR ${withinFee.toLocaleString()}, and nationwide out-of-city delivery is PKR ${outFee.toLocaleString()}. Orders above PKR ${freeThreshold.toLocaleString()} qualify for free shipping.`,
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'How can I track my order?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Visit our Track Order page and enter your order number to check live dispatch status.',
+              },
+            },
+          ],
+        }
       : null;
 
   return (

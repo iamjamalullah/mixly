@@ -207,6 +207,22 @@ export function CollectionPage() {
             },
           ],
         },
+        ...(data?.products && data.products.length > 0
+          ? [
+              {
+                '@context': 'https://schema.org',
+                '@type': 'ItemList',
+                name: `${collection.name} — Mixly Pakistan`,
+                numberOfItems: data.products.length,
+                itemListElement: data.products.slice(0, 20).map((p, idx) => ({
+                  '@type': 'ListItem',
+                  position: idx + 1,
+                  url: toAbsoluteCanonical(`/products/${p.slug}`),
+                  name: p.name,
+                })),
+              },
+            ]
+          : []),
       ]
     : undefined;
 
@@ -215,6 +231,12 @@ export function CollectionPage() {
       <SeoHead
         title={categorySeoTitle}
         description={categorySeoDesc}
+        keywords={
+          collection
+            ? `${collection.name}, ${collection.name} Pakistan, Mixly Pakistan, pure leather wallet, ladies purse, leather belt, luxury fragrances, watches`
+            : undefined
+        }
+        robots={activeFilterEntries.length > 0 ? 'noindex, follow' : 'index, follow'}
         canonicalPath={canonicalRoute}
         ogImage={collection?.desktop_banner || data?.products?.[0]?.images?.[0]?.image_url || '/uploads/logos/mixly-logo.webp'}
         jsonLd={collectionJsonLd}

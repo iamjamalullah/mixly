@@ -2,6 +2,7 @@ import { Check, Eye, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { addToCart } from '../services/api';
+import { trackAddToCart, trackSelectItem } from '../services/analytics';
 import type { Product } from '../types/hero';
 
 interface ProductCardProps {
@@ -133,6 +134,13 @@ export function ProductCard({
     setAddingQuick(true);
     try {
       await addToCart(quickAddVariant.id, 1);
+      trackAddToCart({
+        id: product.id,
+        name: product.name,
+        category: product.primary_category?.name || product.category || '',
+        price: displayPrice,
+        quantity: 1,
+      });
       setJustAdded(true);
       onAddedToBag?.();
       window.setTimeout(() => setJustAdded(false), 1200);
@@ -159,6 +167,14 @@ export function ProductCard({
         <Link
           to={`/products/${product.slug}`}
           aria-label={product.name}
+          onClick={() =>
+            trackSelectItem({
+              id: product.id,
+              name: product.name,
+              category: product.primary_category?.name || product.category || '',
+              price: displayPrice,
+            })
+          }
           className="block h-full w-full"
         >
           <div

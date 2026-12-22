@@ -1,6 +1,8 @@
-import { Suspense, lazy } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Suspense, lazy, useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { ConsentBanner } from './components/ConsentBanner';
 import { StorefrontPage } from './pages/StorefrontPage';
+import { initMixlyAnalytics, trackPageView } from './services/analytics';
 
 const AdminApp = lazy(() => import('./admin/AdminApp').then((m) => ({ default: m.AdminApp })));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })));
@@ -9,9 +11,22 @@ const InfoPage = lazy(() => import('./pages/InfoPage').then((m) => ({ default: m
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })));
 const TrackOrderPage = lazy(() => import('./pages/TrackOrderPage').then((m) => ({ default: m.TrackOrderPage })));
 
+function RouteAnalyticsTracker() {
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    initMixlyAnalytics();
+  }, []);
+  useEffect(() => {
+    trackPageView(`${pathname}${search}`);
+  }, [pathname, search]);
+  return null;
+}
+
 export function App() {
   return (
     <BrowserRouter>
+      <RouteAnalyticsTracker />
+      <ConsentBanner />
       <Suspense
         fallback={
           <div className="min-h-screen flex items-center justify-center bg-white text-sm text-neutral-500">

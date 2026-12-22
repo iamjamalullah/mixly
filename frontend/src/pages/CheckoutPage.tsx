@@ -11,6 +11,14 @@ import {
   fetchPublicFooter,
   uploadOrderReceipt,
 } from '../services/api';
+import {
+  getAttributionContext,
+  trackAddPaymentInfo,
+  trackAddShippingInfo,
+  trackBeginCheckout,
+  trackCheckoutError,
+  trackEvent,
+} from '../services/analytics';
 import type { CartResponse, FooterSettings, OrderRecord, PdpSettings } from '../types/hero';
 
 const PAKISTAN_CITIES = [
@@ -71,6 +79,9 @@ export function CheckoutPage() {
         setCart(cartData);
         setFooter(footerData);
         setPdpSettings(pdpData);
+        if (cartData.items.length > 0) {
+          trackBeginCheckout(cartData.subtotal, cartData.totalItems);
+        }
       })
       .finally(() => setLoading(false));
   }, []);
@@ -128,19 +139,9 @@ export function CheckoutPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const params = new URLSearchParams(window.location.search);
-      const utm = (params.get('utm_source') || '').toLowerCase();
-      const ref = (document.referrer || '').toLowerCase();
-      let acquisitionSource = 'Direct Traffic';
-      if (utm.includes('instagram') || ref.includes('instagram')) acquisitionSource = 'Instagram';
-      else if (utm.includes('facebook') || params.has('fbclid') || ref.includes('facebook'))
-        acquisitionSource = 'Facebook';
-      else if (utm.includes('google') || params.has('gclid') || ref.includes('google'))
-        acquisitionSource = 'Google';
-      else if (utm.includes('whatsapp') || ref.includes('whatsapp') || ref.includes('wa.me'))
-        acquisitionSource = 'WhatsApp';
-      else if (utm.includes('cpc') || utm.includes('ads') || params.get('utm_medium') === 'paid')
-        acquisitionSource = 'Paid Ads';
+      const attrCtx = getAttributionContext();
+      trackAddShippingInfo(city, shippingFee);
+      trackAddPaymentInfo(paymentMethod, grandTotal);
 
       const order = await createOrder({
         idempotencyKey,
@@ -154,12 +155,22 @@ export function CheckoutPage() {
         paymentChannel: paymentMethod === 'Direct Transfer' ? paymentChannel : '',
         paymentPlan: paymentMethod === 'Direct Transfer' ? paymentPlan : '',
         paymentScreenshot: paymentMethod === 'Direct Transfer' ? paymentScreenshot : '',
-        acquisitionSource,
+        acquisitionSource: attrCtx.acquisitionSource,
+        visitorId: attrCtx.visitorId,
+        analyticsSessionId: attrCtx.sessionId,
+      });
+      trackEvent('purchase', {
+        event_id: `order_${order.id}_purchase`,
+        value: order.total,
+        quantity: order.items.reduce((s, i) => s + i.quantity, 0),
+        meta: { order_number: order.order_number, payment_method: order.payment_method },
       });
       setConfirmedOrder(order);
       setCart({ items: [], subtotal: 0, totalItems: 0 });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Unable to place order.');
+      const msg = err instanceof Error ? err.message : 'Unable to place order.';
+      trackCheckoutError(msg);
+      setError(msg);
     } finally {
       setSubmitting(false);
     }

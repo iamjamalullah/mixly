@@ -1,6 +1,7 @@
 import {
   ArrowDown,
   ArrowUp,
+  BarChart3,
   Edit3,
   ExternalLink,
   Eye,
@@ -30,6 +31,7 @@ import { CategoriesManagerPanel } from './CategoriesManagerPanel';
 import { FooterSettingsPanel } from './FooterSettingsPanel';
 import { HeroSlideFormModal } from './HeroSlideFormModal';
 import { HomepageSettingsPanel } from './HomepageSettingsPanel';
+import { MarketingIntelligencePanel } from './MarketingIntelligencePanel';
 import { OrdersManagerPanel } from './OrdersManagerPanel';
 import { PdpSettingsPanel } from './PdpSettingsPanel';
 import { ProductsManagerPanel } from './ProductsManagerPanel';
@@ -40,13 +42,14 @@ interface AdminDashboardPageProps {
   onLogout: () => void;
 }
 
-type AdminTab = 'hero' | 'homepage' | 'categories' | 'products' | 'orders' | 'reviews' | 'pdp' | 'footer';
+type AdminTab = 'hero' | 'homepage' | 'categories' | 'products' | 'orders' | 'marketing' | 'reviews' | 'pdp' | 'footer';
 const VALID_ADMIN_TABS: AdminTab[] = [
   'hero',
   'homepage',
   'categories',
   'products',
   'orders',
+  'marketing',
   'reviews',
   'pdp',
   'footer',
@@ -190,6 +193,12 @@ export function AdminDashboardPage({ admin, onLogout }: AdminDashboardPageProps)
       icon: ShoppingBag,
     },
     {
+      id: 'marketing' as const,
+      label: 'Marketing Intelligence',
+      badge: null,
+      icon: BarChart3,
+    },
+    {
       id: 'reviews' as const,
       label: 'Product Reviews',
       badge: null,
@@ -304,6 +313,8 @@ export function AdminDashboardPage({ admin, onLogout }: AdminDashboardPageProps)
         <main className="min-w-0 flex-1 px-4 py-8 sm:px-8">
           {activeTab === 'orders' ? (
             <OrdersManagerPanel />
+          ) : activeTab === 'marketing' ? (
+            <MarketingIntelligencePanel />
           ) : (
             <div className="admin-light-scope">
           {activeTab === 'footer' ? (

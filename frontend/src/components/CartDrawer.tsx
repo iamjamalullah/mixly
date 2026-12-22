@@ -1,6 +1,8 @@
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { removeCartItem, updateCartItemQty } from '../services/api';
+import { trackRemoveFromCart, trackViewCart } from '../services/analytics';
 import type { CartResponse } from '../types/hero';
 
 interface CartDrawerProps {
@@ -11,6 +13,12 @@ interface CartDrawerProps {
 }
 
 export function CartDrawer({ open, cart, onClose, onRefresh }: CartDrawerProps) {
+  useEffect(() => {
+    if (open) {
+      trackViewCart(cart.subtotal, cart.totalItems);
+    }
+  }, [open, cart.subtotal, cart.totalItems]);
+
   if (!open) return null;
 
   const handleQty = async (itemId: number, nextQty: number) => {
@@ -23,7 +31,16 @@ export function CartDrawer({ open, cart, onClose, onRefresh }: CartDrawerProps) 
   };
 
   const handleRemove = async (itemId: number) => {
+    const item = cart.items.find((i) => i.id === itemId);
     await removeCartItem(itemId);
+    if (item) {
+      trackRemoveFromCart({
+        id: item.product_id,
+        name: item.product_name,
+        price: item.unit_price,
+        quantity: item.quantity,
+      });
+    }
     onRefresh();
   };
 

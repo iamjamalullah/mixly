@@ -35,6 +35,7 @@ import {
   fetchPublicFooter,
   fetchRecommendedProducts,
 } from '../services/api';
+import { trackAddToCart, trackViewItem } from '../services/analytics';
 import type {
   AssuranceItem,
   CartResponse,
@@ -179,6 +180,12 @@ export function ProductDetailPage() {
         setSelectedSize(firstInStock?.size_name || res.sizes[0] || '');
         setError(null);
         document.title = res.seo_title || `${res.name} | Mixly`;
+        trackViewItem({
+          id: res.id,
+          name: res.name,
+          category: res.primary_category?.name || res.category || '',
+          price: res.price,
+        });
       })
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : 'Product not found.');
@@ -288,6 +295,15 @@ export function ProductDetailPage() {
     setCartError(null);
     try {
       await addToCart(activeVariant.id, quantity);
+      if (product) {
+        trackAddToCart({
+          id: product.id,
+          name: product.name,
+          category: product.primary_category?.name || product.category || '',
+          price: displayPrice,
+          quantity,
+        });
+      }
       refreshCart();
       setCartOpen(true);
     } catch (err: unknown) {

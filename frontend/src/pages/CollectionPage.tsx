@@ -15,6 +15,7 @@ import {
   fetchPublicFooter,
   type CollectionQueryParams,
 } from '../services/api';
+import { trackViewItemList } from '../services/analytics';
 import type {
   CartResponse,
   Collection,
@@ -120,7 +121,8 @@ export function CollectionPage() {
             },
           });
           setError(null);
-          document.title = `${res.category.name} | Hania Clothing Co.`;
+          document.title = `${res.category.name} | Mixly Pakistan`;
+          trackViewItemList(res.category.name, allProducts.length);
         })
         .catch((err: unknown) => {
           setError(err instanceof Error ? err.message : 'Unable to load category.');
@@ -133,7 +135,8 @@ export function CollectionPage() {
       .then((res) => {
         setData(res);
         setError(null);
-        document.title = res.collection.seo_title || `${res.collection.name} | Hania Clothing Co.`;
+        document.title = res.collection.seo_title || `${res.collection.name} | Mixly Pakistan`;
+        trackViewItemList(res.collection.name, res.products.length);
       })
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : 'Unable to load collection.');

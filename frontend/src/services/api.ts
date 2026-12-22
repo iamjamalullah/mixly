@@ -705,6 +705,9 @@ export async function createOrder(payload: {
   paymentPlan?: '' | 'full' | 'half';
   paymentScreenshot?: string;
   acquisitionSource?: string;
+  visitorId?: string;
+  analyticsSessionId?: string;
+  isTest?: boolean;
 }): Promise<OrderRecord> {
   return request<OrderRecord>('/api/orders', {
     method: 'POST',
@@ -800,4 +803,204 @@ export async function deleteAdminOrder(id: number): Promise<{ id: number }> {
     method: 'DELETE',
     headers: authHeaders(),
   });
+}
+
+// ---------------- ADMIN MARKETING INTELLIGENCE API ----------------
+
+export interface AdminAnalyticsDashboard {
+  range: { range: string; fromDay: string; toDay: string };
+  overview: {
+    activeVisitors: number;
+    todayVisitors: number;
+    uniqueVisitors: number;
+    totalSessions: number;
+    pageViews: number;
+    productViews: number;
+    totalClicks: number;
+    addToCart: number;
+    checkoutStarts: number;
+    ordersPlaced: number;
+    confirmedOrders: number;
+    dispatchedOrders: number;
+    deliveredOrders: number;
+    cancelledOrders: number;
+    refundedOrders: number;
+    grossRevenue: number;
+    confirmedRevenue: number;
+    conversionRate: number;
+  };
+  liveVisitors: Array<{
+    visitorId: string;
+    sessionId: string;
+    visitTime: string;
+    source: string;
+    currentPage: string;
+    productViewed: string;
+    device: string;
+    city: string;
+    status: string;
+  }>;
+  trafficSources: Array<{
+    source: string;
+    visitors: number;
+    sessions: number;
+    productViews: number;
+    addToCart: number;
+    orders: number;
+    revenue: number;
+    conversionRate: number;
+  }>;
+  engagement: {
+    buttonClicks: number;
+    productCardClicks: number;
+    navClicks: number;
+    whatsappClicks: number;
+    phoneClicks: number;
+    searchCount: number;
+    scrollMilestones: Record<string, number>;
+    topSearches: Array<{ query: string; count: number }>;
+    topClicks: Array<{ label: string; count: number }>;
+  };
+  products: Array<{
+    productId: number;
+    productName: string;
+    views: number;
+    uniqueViewers: number;
+    clicks: number;
+    addToCart: number;
+    checkoutStarts: number;
+    purchases: number;
+    revenue: number;
+    conversionRate: number;
+    cartAbandonmentRate: number;
+  }>;
+  cartCheckout: {
+    cartAdditions: number;
+    cartRemovals: number;
+    checkoutStarts: number;
+    checkoutCompleted: number;
+    checkoutErrors: number;
+    abandonedCarts: number;
+    cartToPurchaseRate: number;
+  };
+  campaigns: Array<{
+    campaign: string;
+    source: string;
+    medium: string;
+    visitors: number;
+    orders: number;
+    revenue: number;
+    conversionRate: number;
+    roi: number | null;
+  }>;
+  journey: Array<{ stage: string; count: number; dropOffPct: number }>;
+  devices: Array<{ device: string; count: number }>;
+  geography: Array<{
+    country: string;
+    city: string;
+    visitors: number;
+    orders: number;
+    revenue: number;
+  }>;
+  dailyTrend: Array<{
+    day: string;
+    visitors: number;
+    sessions: number;
+    orders: number;
+    revenue: number;
+  }>;
+  orderAttributions: Array<{
+    orderId: number;
+    orderNumber: string;
+    visitorId: string;
+    firstTouchSource: string;
+    lastNonDirectSource: string;
+    utmCampaign: string;
+    landingPage: string;
+    orderValue: number;
+    orderStatus: string;
+    paymentMethod: string;
+    orderedAt: string;
+  }>;
+}
+
+export interface AdminAnalyticsSettings {
+  retentionDays: number;
+  ga4MeasurementId: string;
+  gtmContainerId: string;
+  metaPixelId: string;
+  capiEnabled: boolean;
+  capiTokenConfigured: boolean;
+}
+
+export async function fetchAdminAnalyticsDashboard(params: {
+  range?: string;
+  from?: string;
+  to?: string;
+} = {}): Promise<AdminAnalyticsDashboard> {
+  const qs = new URLSearchParams();
+  if (params.range) qs.set('range', params.range);
+  if (params.from) qs.set('from', params.from);
+  if (params.to) qs.set('to', params.to);
+  const res = await fetch(`/api/admin/analytics/dashboard?${qs.toString()}`, {
+    headers: authHeaders(),
+  });
+  const json = await res.json();
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || 'Failed to load analytics dashboard');
+  }
+  return json as AdminAnalyticsDashboard;
+}
+
+export async function downloadAdminAnalyticsCsv(params: {
+  range?: string;
+  from?: string;
+  to?: string;
+} = {}): Promise<void> {
+  const qs = new URLSearchParams();
+  if (params.range) qs.set('range', params.range);
+  if (params.from) qs.set('from', params.from);
+  if (params.to) qs.set('to', params.to);
+  const res = await fetch(`/api/admin/analytics/export?${qs.toString()}`, {
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error('Failed to export analytics CSV');
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `mixly-analytics-${params.range || '30d'}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+export async function fetchAdminAnalyticsSettings(): Promise<AdminAnalyticsSettings> {
+  const res = await fetch('/api/admin/analytics/settings', {
+    headers: authHeaders(),
+  });
+  const json = await res.json();
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || 'Failed to load analytics settings');
+  }
+  return json.settings as AdminAnalyticsSettings;
+}
+
+export async function updateAdminAnalyticsSettings(payload: {
+  retentionDays: number;
+  ga4MeasurementId: string;
+  gtmContainerId: string;
+  metaPixelId: string;
+  capiEnabled: boolean;
+}): Promise<void> {
+  const res = await fetch('/api/admin/analytics/settings', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
+    body: JSON.stringify(payload),
+  });
+  const json = await res.json();
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || 'Failed to save analytics settings');
+  }
 }

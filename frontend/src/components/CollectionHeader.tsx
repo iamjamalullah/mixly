@@ -2,6 +2,7 @@ import { ChevronDown, Heart, LayoutGrid, Search, ShoppingCart, Truck, X } from '
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { fetchPublicCategories, searchPublicProducts } from '../services/api';
+import { trackSearch } from '../services/analytics';
 import type { CategoryRef, Product } from '../types/hero';
 
 interface CollectionHeaderProps {
@@ -61,7 +62,10 @@ export function CollectionHeader({
     const timer = window.setTimeout(() => {
       setSearching(true);
       searchPublicProducts(trimmed)
-        .then(setResults)
+        .then((res) => {
+          setResults(res);
+          trackSearch(trimmed, res.length);
+        })
         .catch(() => setResults([]))
         .finally(() => setSearching(false));
     }, 220);

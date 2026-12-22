@@ -5,6 +5,11 @@ import { z } from 'zod';
 import { env } from '../config/env.js';
 import { dbAll, dbGet, dbRun, dbTransaction } from '../db/adapter.js';
 import { requireAdmin } from '../middleware/auth.js';
+import {
+  mapChannelToOrderAcquisition,
+  recordOrderAttribution,
+  syncOrderStatusToAnalytics,
+} from '../services/analyticsService.js';
 import { isAllowedUploadMime, processAndSaveFolderImage } from '../services/imageService.js';
 
 export const publicOrderRouter = Router();
@@ -172,6 +177,9 @@ const createOrderSchema = z.object({
   paymentPlan: z.enum(['', 'full', 'half']).optional().default(''),
   paymentScreenshot: z.string().trim().max(500).optional().default(''),
   acquisitionSource: z.string().trim().max(60).optional().default('Direct Traffic'),
+  visitorId: z.string().trim().max(120).optional().default(''),
+  analyticsSessionId: z.string().trim().max(120).optional().default(''),
+  isTest: z.boolean().optional().default(false),
 });
 
 publicOrderRouter.post('/', async (req, res) => {
@@ -387,6 +395,34 @@ publicOrderRouter.post('/', async (req, res) => {
     if (!created) {
       res.status(500).json({ success: false, error: 'Failed to load created order.' });
       return;
+    }
+
+    try {
+      const orderItems = safeJson<OrderItemSnapshot[]>(created.items_json, []).map((it) => ({
+        product_id: it.product_id,
+        product_name: it.product_name,
+        quantity: it.quantity,
+        line_total: it.line_total,
+      }));
+      const attr = await recordOrderAttribution({
+        orderId: created.id,
+        orderNumber: created.order_number,
+        visitorId: d.visitorId || undefined,
+        sessionId: d.analyticsSessionId || undefined,
+        fallbackSource: d.acquisitionSource === 'Direct Traffic' ? 'Direct' : d.acquisitionSource,
+        orderValue: Number(created.total),
+        paymentMethod: created.payment_method,
+        isTest: d.isTest,
+        items: orderItems,
+        req,
+      });
+      const mappedSrc = mapChannelToOrderAcquisition(attr.lastNonDirectSource);
+      if (mappedSrc && mappedSrc !== created.acquisition_source) {
+        await dbRun('UPDATE orders SET acquisition_source = ? WHERE id = ?', [mappedSrc, created.id]);
+        created.acquisition_source = mappedSrc;
+      }
+    } catch {
+      // Analytics attribution must never break checkout
     }
 
     res.status(201).json({ success: true, data: serializeOrder(created) });
@@ -680,9 +716,35 @@ adminOrderRouter.patch('/:id', async (req, res) => {
         id,
       ]
     );
+    if (nextStatus && nextStatus !== existing.status) {
+      try {
+        await syncOrderStatusToAnalytics({
+          orderId: existing.id,
+          orderNumber: existing.order_number,
+          newStatus: nextStatus,
+          orderValue: Number(existing.total),
+          paymentVerified: Number(existing.amount_paid) > 0,
+        });
+      } catch {
+        // Never block bulk order update
+      }
+    }
   });
 
   const updated = await dbGet<OrderRow>('SELECT * FROM orders WHERE id = ?', [id]);
+  if (updated) {
+    try {
+      await syncOrderStatusToAnalytics({
+        orderId: updated.id,
+        orderNumber: updated.order_number,
+        newStatus: updated.status,
+        orderValue: Number(updated.total),
+        paymentVerified: Number(updated.amount_paid) > 0,
+      });
+    } catch {
+      // Never block order status update
+    }
+  }
   res.json({ success: true, data: serializeOrder(updated!) });
 });
 
@@ -722,6 +784,19 @@ adminOrderRouter.post('/bulk', async (req, res) => {
         id,
       ]
     );
+    if (nextStatus && nextStatus !== existing.status) {
+      try {
+        await syncOrderStatusToAnalytics({
+          orderId: existing.id,
+          orderNumber: existing.order_number,
+          newStatus: nextStatus,
+          orderValue: Number(existing.total),
+          paymentVerified: Number(existing.amount_paid) > 0,
+        });
+      } catch {
+        // Never block bulk order update
+      }
+    }
   }
 
   res.json({ success: true, data: { updatedCount: orderIds.length } });

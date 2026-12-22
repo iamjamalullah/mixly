@@ -13,6 +13,7 @@ import { adminFooterRouter, publicFooterRouter } from './routes/footerRoutes.js'
 import { adminHeroRouter, publicHeroRouter } from './routes/heroRoutes.js';
 import { adminHomepageRouter, publicHomepageRouter } from './routes/homepageSettingsRoutes.js';
 import { publicMediaRouter } from './routes/mediaRoutes.js';
+import { adminAnalyticsRouter, publicAnalyticsRouter } from './routes/analyticsRoutes.js';
 import { seoRouter } from './routes/seoRoutes.js';
 import { adminOrderRouter, publicOrderRouter } from './routes/orderRoutes.js';
 import { adminPdpRouter, publicPdpRouter } from './routes/pdpSettingsRoutes.js';
@@ -124,6 +125,8 @@ app.use('/api/reviews', wrapRouterAsync(publicReviewRouter));
 app.use('/api/pdp-settings', publicEdgeCache, wrapRouterAsync(publicPdpRouter));
 app.use('/api/homepage-settings', publicEdgeCache, wrapRouterAsync(publicHomepageRouter));
 app.use('/api/media', wrapRouterAsync(publicMediaRouter));
+app.use('/api/analytics', wrapRouterAsync(publicAnalyticsRouter));
+app.use('/api/admin/analytics', wrapRouterAsync(adminAnalyticsRouter));
 app.use('/api/seo', wrapRouterAsync(seoRouter));
 app.use('/', wrapRouterAsync(seoRouter));
 app.use('/api/categories', publicEdgeCache, wrapRouterAsync(publicCategoryRouter));

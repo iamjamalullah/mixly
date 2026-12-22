@@ -1,7 +1,7 @@
 import { Pool, type PoolClient } from 'pg';
 import { env } from '../config/env.js';
 import { getDb, runMigrations } from './database.js';
-import { POSTGRES_INIT_SQL } from './postgresSchema.js';
+import { POSTGRES_ANALYTICS_INIT_SQL, POSTGRES_INIT_SQL } from './postgresSchema.js';
 
 let pgPool: Pool | null = null;
 let initializedPromise: Promise<void> | null = null;
@@ -35,8 +35,8 @@ function getPool(): Pool {
     connectionString: normalizedUrl,
     ssl: isLocal ? false : { rejectUnauthorized: false },
     max: env.isVercel ? 4 : 5,
-    connectionTimeoutMillis: 6000,
-    query_timeout: 10000,
+    connectionTimeoutMillis: 15000,
+    query_timeout: 15000,
     idleTimeoutMillis: 10000,
     allowExitOnIdle: env.isVercel,
   });
@@ -263,6 +263,20 @@ export async function ensureDbInitialized(seedFn: () => Promise<void>): Promise<
             console.log(`[db] Schema sync needed (cols=${colRes.rows.length}/13, bools=${boolCheck.rows.length}) — running POSTGRES_INIT_SQL`);
             await pool.query(POSTGRES_INIT_SQL);
           }
+        }
+
+        // Ensure analytics tables exist on existing production databases
+        const analyticsTblRes = await pool.query(
+          "SELECT to_regclass('public.analytics_sessions') AS ses_tbl, to_regclass('public.analytics_events') AS evt_tbl, to_regclass('public.analytics_settings') AS set_tbl, to_regclass('public.analytics_order_attributions') AS ord_tbl"
+        );
+        if (
+          !analyticsTblRes.rows[0]?.ses_tbl ||
+          !analyticsTblRes.rows[0]?.evt_tbl ||
+          !analyticsTblRes.rows[0]?.set_tbl ||
+          !analyticsTblRes.rows[0]?.ord_tbl
+        ) {
+          console.log('[db] Analytics Postgres tables missing — running POSTGRES_ANALYTICS_INIT_SQL');
+          await pool.query(POSTGRES_ANALYTICS_INIT_SQL);
         }
 
         // Hero headings are optional: drop the legacy non-empty CHECK on existing databases.

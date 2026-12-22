@@ -411,7 +411,9 @@ BEGIN
     ALTER TABLE product_sizes ALTER COLUMN product_id DROP NOT NULL;
   END IF;
 END $$;
+`;
 
+export const POSTGRES_ANALYTICS_INIT_SQL = `
 CREATE TABLE IF NOT EXISTS analytics_visitors (
   visitor_id TEXT PRIMARY KEY,
   first_seen_at TEXT NOT NULL DEFAULT NOW()::TEXT,

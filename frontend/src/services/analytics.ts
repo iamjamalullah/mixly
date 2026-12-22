@@ -457,13 +457,13 @@ export function trackEvent(
   queue.push(base);
   forwardToExternalTags(base);
 
-  if (eventName === 'purchase' || eventName === 'begin_checkout' || eventName === 'add_to_cart') {
+  if (eventName === 'purchase' || eventName === 'begin_checkout' || eventName === 'add_to_cart' || eventName === 'page_view') {
     flushAnalyticsQueue();
   } else if (flushTimer === null) {
     flushTimer = window.setTimeout(() => {
       flushTimer = null;
       flushAnalyticsQueue();
-    }, 1200);
+    }, 400);
   }
 }
 
@@ -592,6 +592,14 @@ export function initMixlyAnalytics(): void {
       }
     }
   });
+
+  // Visitor heartbeat every 30s while tab is visible so active visitors & duration stay live
+  window.setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    if (window.location.pathname.startsWith('/admin')) return;
+    if (getConsentStatus() === 'denied') return;
+    trackEvent('heartbeat', { page_path: window.location.pathname });
+  }, 30_000);
 
   // Session end / flush on hide
   document.addEventListener('visibilitychange', () => {

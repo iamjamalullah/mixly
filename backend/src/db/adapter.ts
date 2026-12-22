@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { Pool, type PoolClient } from 'pg';
 import { env } from '../config/env.js';
 import { getDb, runMigrations } from './database.js';
@@ -5,6 +6,7 @@ import { POSTGRES_ANALYTICS_INIT_SQL, POSTGRES_INIT_SQL } from './postgresSchema
 
 let pgPool: Pool | null = null;
 let initializedPromise: Promise<void> | null = null;
+const pgTxClientStorage = new AsyncLocalStorage<PoolClient>();
 
 export function isPostgresMode(): boolean {
   return Boolean(env.databaseUrl);
@@ -36,7 +38,7 @@ function getPool(): Pool {
     ssl: isLocal ? false : { rejectUnauthorized: false },
     max: env.isVercel ? 4 : 5,
     connectionTimeoutMillis: 15000,
-    query_timeout: 15000,
+    query_timeout: 20000,
     idleTimeoutMillis: 10000,
     allowExitOnIdle: env.isVercel,
   });
@@ -130,7 +132,7 @@ function toPgSql(sql: string, forInsertId = false): string {
     )
     .replace(/\?/g, () => `$${++idx}`);
 
-  if (/INSERT\s+INTO/i.test(sql) && /INSERT\s+OR\s+IGNORE/i.test(sql)) {
+  if (/INSERT\s+OR\s+IGNORE\s+INTO/i.test(sql)) {
     converted += ' ON CONFLICT DO NOTHING';
   }
 
@@ -150,7 +152,8 @@ export async function dbGet<T = Record<string, unknown>>(
     return db.prepare(sql).get(...(params as never[])) as unknown as T | undefined;
   }
   try {
-    const res = await getPool().query(toPgSql(sql), params);
+    const runner = pgTxClientStorage.getStore() || getPool();
+    const res = await runner.query(toPgSql(sql), params);
     return res.rows[0] as T | undefined;
   } catch (err) {
     const e = err as { code?: string; message?: string };
@@ -168,7 +171,8 @@ export async function dbAll<T = Record<string, unknown>>(
     return db.prepare(sql).all(...(params as never[])) as unknown as T[];
   }
   try {
-    const res = await getPool().query(toPgSql(sql), params);
+    const runner = pgTxClientStorage.getStore() || getPool();
+    const res = await runner.query(toPgSql(sql), params);
     return res.rows as T[];
   } catch (err) {
     const e = err as { code?: string; message?: string };
@@ -190,8 +194,13 @@ export async function dbRun(
       changes: Number(res.changes || 0),
     };
   }
-  const runner = client || getPool();
-  const isInsert = /^\s*INSERT\s+INTO/i.test(sql) && !/ON\s+CONFLICT/i.test(sql) && !/INSERT\s+OR\s+IGNORE/i.test(sql);
+  const runner = client || pgTxClientStorage.getStore() || getPool();
+  const nonIdTable = /^\s*INSERT\s+INTO\s+(analytics_visitors|analytics_sessions|analytics_daily_aggregates|analytics_product_metrics|analytics_order_attributions|order_sequences)\b/i.test(sql);
+  const isInsert =
+    /^\s*INSERT\s+INTO/i.test(sql) &&
+    !nonIdTable &&
+    !/ON\s+CONFLICT/i.test(sql) &&
+    !/INSERT\s+OR\s+IGNORE/i.test(sql);
   const pgSql = toPgSql(sql, isInsert);
   const res = await runner.query(pgSql, params);
   return {
@@ -205,24 +214,50 @@ export async function dbExec(sql: string): Promise<void> {
     getDb().exec(sql);
     return;
   }
-  await getPool().query(sql);
+  const runner = pgTxClientStorage.getStore() || getPool();
+  await runner.query(sql);
 }
+
+let sqliteTxQueue: Promise<unknown> = Promise.resolve();
 
 export async function dbTransaction<T>(fn: () => Promise<T>): Promise<T> {
   if (!isPostgresMode()) {
-    const db = getDb();
-    db.exec('BEGIN;');
-    try {
-      const result = await fn();
-      db.exec('COMMIT;');
-      return result;
-    } catch (err) {
-      db.exec('ROLLBACK;');
-      throw err;
-    }
+    const runTx = async () => {
+      const db = getDb();
+      db.exec('BEGIN IMMEDIATE;');
+      try {
+        const result = await fn();
+        db.exec('COMMIT;');
+        return result;
+      } catch (err) {
+        db.exec('ROLLBACK;');
+        throw err;
+      }
+    };
+    const next = sqliteTxQueue.then(runTx, runTx);
+    sqliteTxQueue = next.catch(() => {});
+    return next;
   }
-  // In Postgres serverless, execute sequentially (or pool.query BEGIN/COMMIT)
-  return fn();
+  const existingClient = pgTxClientStorage.getStore();
+  if (existingClient) {
+    return fn();
+  }
+  const client = await getPool().connect();
+  try {
+    await client.query('BEGIN');
+    const result = await pgTxClientStorage.run(client, fn);
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      // ignore rollback error
+    }
+    throw err;
+  } finally {
+    client.release();
+  }
 }
 
 export async function ensureDbInitialized(seedFn: () => Promise<void>): Promise<void> {

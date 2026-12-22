@@ -322,17 +322,12 @@ publicOrderRouter.post('/', async (req, res) => {
       const codBalance = total;
 
       // Atomic sequential order number: SS-YYYY-000001
+      // Single atomic UPSERT + RETURNING works identically in PostgreSQL & SQLite 3.35+
       const year = new Date().getFullYear();
-      await dbRun(
-        'INSERT OR IGNORE INTO order_sequences (year, last_seq) VALUES (?, 0)',
-        [year]
-      );
-      await dbRun(
-        'UPDATE order_sequences SET last_seq = last_seq + 1 WHERE year = ?',
-        [year]
-      );
       const seqRow = await dbGet<{ last_seq: number }>(
-        'SELECT last_seq FROM order_sequences WHERE year = ?',
+        `INSERT INTO order_sequences (year, last_seq) VALUES (?, 1)
+         ON CONFLICT (year) DO UPDATE SET last_seq = order_sequences.last_seq + 1
+         RETURNING last_seq`,
         [year]
       );
       const seq = Number(seqRow?.last_seq || 1);

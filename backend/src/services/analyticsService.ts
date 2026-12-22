@@ -4,6 +4,7 @@ import { dbAll, dbGet, dbRun } from '../db/adapter.js';
 
 export const ALLOWED_EVENT_NAMES = new Set([
   'page_view',
+  'heartbeat',
   'session_start',
   'session_end',
   'click',
@@ -238,48 +239,25 @@ async function upsertDailyAggregate(
     revenue: number;
   }>
 ): Promise<void> {
-  const existing = await dbGet<{ day: string }>(
-    'SELECT day FROM analytics_daily_aggregates WHERE day = ? AND source = ?',
-    [day, source]
-  );
-  if (!existing) {
-    await dbRun(
-      `INSERT INTO analytics_daily_aggregates (
-        day, source, visitors, sessions, page_views, product_views, clicks,
-        add_to_cart, checkout_starts, orders_placed, confirmed_orders, revenue
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        day,
-        source,
-        deltas.visitors || 0,
-        deltas.sessions || 0,
-        deltas.page_views || 0,
-        deltas.product_views || 0,
-        deltas.clicks || 0,
-        deltas.add_to_cart || 0,
-        deltas.checkout_starts || 0,
-        deltas.orders_placed || 0,
-        deltas.confirmed_orders || 0,
-        deltas.revenue || 0,
-      ]
-    );
-    return;
-  }
-
   await dbRun(
-    `UPDATE analytics_daily_aggregates SET
-      visitors = visitors + ?,
-      sessions = sessions + ?,
-      page_views = page_views + ?,
-      product_views = product_views + ?,
-      clicks = clicks + ?,
-      add_to_cart = add_to_cart + ?,
-      checkout_starts = checkout_starts + ?,
-      orders_placed = orders_placed + ?,
-      confirmed_orders = confirmed_orders + ?,
-      revenue = revenue + ?
-    WHERE day = ? AND source = ?`,
+    `INSERT INTO analytics_daily_aggregates (
+      day, source, visitors, sessions, page_views, product_views, clicks,
+      add_to_cart, checkout_starts, orders_placed, confirmed_orders, revenue
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT (day, source) DO UPDATE SET
+      visitors = analytics_daily_aggregates.visitors + excluded.visitors,
+      sessions = analytics_daily_aggregates.sessions + excluded.sessions,
+      page_views = analytics_daily_aggregates.page_views + excluded.page_views,
+      product_views = analytics_daily_aggregates.product_views + excluded.product_views,
+      clicks = analytics_daily_aggregates.clicks + excluded.clicks,
+      add_to_cart = analytics_daily_aggregates.add_to_cart + excluded.add_to_cart,
+      checkout_starts = analytics_daily_aggregates.checkout_starts + excluded.checkout_starts,
+      orders_placed = analytics_daily_aggregates.orders_placed + excluded.orders_placed,
+      confirmed_orders = analytics_daily_aggregates.confirmed_orders + excluded.confirmed_orders,
+      revenue = analytics_daily_aggregates.revenue + excluded.revenue`,
     [
+      day,
+      source,
       deltas.visitors || 0,
       deltas.sessions || 0,
       deltas.page_views || 0,
@@ -290,8 +268,6 @@ async function upsertDailyAggregate(
       deltas.orders_placed || 0,
       deltas.confirmed_orders || 0,
       deltas.revenue || 0,
-      day,
-      source,
     ]
   );
 }
@@ -310,41 +286,21 @@ async function upsertProductMetric(
   }>
 ): Promise<void> {
   if (!productId) return;
-  const existing = await dbGet<{ day: string }>(
-    'SELECT day FROM analytics_product_metrics WHERE day = ? AND product_id = ?',
-    [day, productId]
-  );
-  if (!existing) {
-    await dbRun(
-      `INSERT INTO analytics_product_metrics (
-        day, product_id, product_name, views, clicks, add_to_cart, checkout_starts, purchases, revenue
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        day,
-        productId,
-        productName || '',
-        deltas.views || 0,
-        deltas.clicks || 0,
-        deltas.add_to_cart || 0,
-        deltas.checkout_starts || 0,
-        deltas.purchases || 0,
-        deltas.revenue || 0,
-      ]
-    );
-    return;
-  }
   await dbRun(
-    `UPDATE analytics_product_metrics SET
-      product_name = CASE WHEN ? != '' THEN ? ELSE product_name END,
-      views = views + ?,
-      clicks = clicks + ?,
-      add_to_cart = add_to_cart + ?,
-      checkout_starts = checkout_starts + ?,
-      purchases = purchases + ?,
-      revenue = revenue + ?
-    WHERE day = ? AND product_id = ?`,
+    `INSERT INTO analytics_product_metrics (
+      day, product_id, product_name, views, clicks, add_to_cart, checkout_starts, purchases, revenue
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT (day, product_id) DO UPDATE SET
+      product_name = CASE WHEN excluded.product_name != '' THEN excluded.product_name ELSE analytics_product_metrics.product_name END,
+      views = analytics_product_metrics.views + excluded.views,
+      clicks = analytics_product_metrics.clicks + excluded.clicks,
+      add_to_cart = analytics_product_metrics.add_to_cart + excluded.add_to_cart,
+      checkout_starts = analytics_product_metrics.checkout_starts + excluded.checkout_starts,
+      purchases = analytics_product_metrics.purchases + excluded.purchases,
+      revenue = analytics_product_metrics.revenue + excluded.revenue`,
     [
-      productName || '',
+      day,
+      productId,
       productName || '',
       deltas.views || 0,
       deltas.clicks || 0,
@@ -352,8 +308,6 @@ async function upsertProductMetric(
       deltas.checkout_starts || 0,
       deltas.purchases || 0,
       deltas.revenue || 0,
-      day,
-      productId,
     ]
   );
 }
@@ -408,7 +362,7 @@ export async function ingestAnalyticsEvent(
   if (!existingVisitor && !isTest) {
     isNewVisitor = true;
     await dbRun(
-      `INSERT INTO analytics_visitors (
+      `INSERT OR IGNORE INTO analytics_visitors (
         visitor_id, first_seen_at, last_seen_at, visit_count,
         first_source, first_medium, first_campaign, first_referrer, first_landing_page,
         last_non_direct_source, last_non_direct_medium, last_non_direct_campaign,
@@ -488,7 +442,7 @@ export async function ingestAnalyticsEvent(
       ]);
     }
     await dbRun(
-      `INSERT INTO analytics_sessions (
+      `INSERT OR IGNORE INTO analytics_sessions (
         session_id, visitor_id, started_at, last_activity_at, duration_seconds,
         is_returning, landing_page, current_page, exit_page, referrer,
         source, medium, campaign, utm_content, utm_term,
@@ -584,9 +538,14 @@ export async function ingestAnalyticsEvent(
     );
   }
 
+  // Heartbeat only updates session last_activity_at & duration without inflating analytics_events
+  if (ev.event_name === 'heartbeat') {
+    return { accepted: true, deduplicated: false, source: classifiedSource };
+  }
+
   // Insert immutable event row
   await dbRun(
-    `INSERT INTO analytics_events (
+    `INSERT OR IGNORE INTO analytics_events (
       event_id, event_name, visitor_id, session_id, occurred_at,
       page_url, page_path, referrer, product_id, product_name, category,
       quantity, value, currency, device_type, browser, country, city,

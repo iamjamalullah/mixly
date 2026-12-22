@@ -108,13 +108,19 @@ publicAnalyticsRouter.post('/collect', async (req, res) => {
     return;
   }
 
-  const results = [];
-  for (const ev of events) {
-    const out = await ingestAnalyticsEvent(ev, req);
-    results.push({ event_id: ev.event_id, ...out });
-  }
+  try {
+    const results = [];
+    for (const ev of events) {
+      const out = await ingestAnalyticsEvent(ev, req);
+      results.push({ event_id: ev.event_id, ...out });
+    }
 
-  res.status(202).json({ success: true, processed: results.length, results });
+    res.status(202).json({ success: true, processed: results.length, results });
+  } catch (err) {
+    const e = err as { code?: string; message?: string };
+    console.error(`[analytics/collect] Ingestion error code=${e.code || 'UNKNOWN'} msg=${e.message || String(err)}`);
+    res.status(500).json({ success: false, error: 'Failed to record analytics events.' });
+  }
 });
 
 // Public consent recording

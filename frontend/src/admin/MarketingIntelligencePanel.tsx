@@ -42,7 +42,7 @@ export function MarketingIntelligencePanel() {
   );
   const [customTo, setCustomTo] = useState(() => new Date().toISOString().slice(0, 10));
   const [subView, setSubView] = useState<SubView>('overview');
-  const [autoRefresh, setAutoRefresh] = useState(false);
+  const [autoRefresh, setAutoRefresh] = useState(true);
 
   const [data, setData] = useState<AdminAnalyticsDashboard | null>(null);
   const [loading, setLoading] = useState(true);
@@ -82,7 +82,7 @@ export function MarketingIntelligencePanel() {
     if (!autoRefresh) return;
     const id = window.setInterval(() => {
       void loadData();
-    }, 15000);
+    }, 10000);
     return () => window.clearInterval(id);
   }, [autoRefresh, loadData]);
 
@@ -193,15 +193,23 @@ export function MarketingIntelligencePanel() {
 
           <button
             type="button"
-            onClick={() => setAutoRefresh((v) => !v)}
+            onClick={() => {
+              const next = !autoRefresh;
+              setAutoRefresh(next);
+              if (next) void loadData();
+            }}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer ${
               autoRefresh
                 ? 'border-[#D3AB34] bg-[#FDF8EC] text-[#8E6A12]'
                 : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <Activity className="h-3.5 w-3.5" />
-            {autoRefresh ? 'Live (15s)' : 'Live Off'}
+            <span
+              className={`h-2 w-2 rounded-full ${
+                autoRefresh ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'
+              }`}
+            />
+            {autoRefresh ? 'Live On (10s)' : 'Live Off'}
           </button>
 
           <button

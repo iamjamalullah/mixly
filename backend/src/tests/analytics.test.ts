@@ -8,7 +8,7 @@ import test from 'node:test';
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mixly-analytics-test-'));
 process.env.DATABASE_PATH = path.join(tmpDir, 'test.db');
 process.env.DATABASE_URL = '';
-process.env.VERCEL = '1';
+process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test-secret-for-analytics-suite-32chars';
 
 const { app } = await import('../server.js');

@@ -531,7 +531,7 @@ export function ProductDetailPage() {
               {/* Left: Sticky Product Gallery (Thumbnails + Main Image/Video) */}
               <div
                 data-testid="sticky-product-gallery"
-                className="relative grid min-w-0 grid-cols-1 gap-3.5 sm:grid-cols-[84px_minmax(0,1fr)] sm:items-start lg:sticky lg:top-24 lg:col-span-7"
+                className="relative z-30 grid min-w-0 grid-cols-1 gap-3.5 sm:grid-cols-[84px_minmax(0,1fr)] sm:items-start lg:sticky lg:top-24 lg:col-span-7"
               >
                 {(galleryImages.length > 1 || videoMedia) && (
                   <div className="order-2 flex gap-2.5 overflow-x-auto pb-1 sm:order-1 sm:flex-col sm:overflow-visible sm:pb-0">
@@ -654,6 +654,7 @@ export function ProductDetailPage() {
                       aria-label="Zoomed image preview"
                       className="pointer-events-none hidden lg:block absolute left-[calc(100%+24px)] top-0 z-40 h-full w-[88%] rounded-xl border border-neutral-200 bg-white shadow-2xl"
                       style={{
+                        backgroundColor: '#ffffff',
                         backgroundImage: `url(${mainImage.image_url})`,
                         backgroundRepeat: 'no-repeat',
                         backgroundSize: '250%',

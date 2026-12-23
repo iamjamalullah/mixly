@@ -552,7 +552,7 @@ export function ProductDetailPage() {
                         <img
                           src={img.image_url}
                           alt={img.alt_text || `${product.name} thumbnail ${idx + 1}`}
-                          className="h-full w-full object-cover bg-neutral-50"
+                          className="h-full w-full object-contain bg-neutral-50"
                         />
                       </button>
                     ))}
@@ -611,7 +611,7 @@ export function ProductDetailPage() {
                         <img
                           src={mainImage.image_url}
                           alt={mainImage.alt_text || product.name}
-                          className="h-full w-full object-cover select-none"
+                          className="h-full w-full object-contain bg-neutral-50 select-none"
                           draggable={false}
                         />
                       )}

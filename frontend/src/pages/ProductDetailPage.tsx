@@ -947,8 +947,20 @@ export function ProductDetailPage() {
                       </p>
                     )}
                     {product.description && (
-                      <div className="pt-1">
-                        <FormattedDescription text={product.description} />
+                      <div className="relative pt-1">
+                        <div
+                          className={
+                            descExpanded ? '' : 'max-h-[15rem] overflow-hidden'
+                          }
+                        >
+                          <FormattedDescription text={product.description} />
+                        </div>
+                        {!descExpanded && (
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white via-white/80 to-transparent"
+                          />
+                        )}
                       </div>
                     )}
                   </div>

@@ -38,6 +38,7 @@ import type {
   ProductImportReport,
 } from '../types/hero';
 import { ColorLibraryModal } from './ColorLibraryModal';
+import { RichTextEditor } from '../components/RichTextEditor';
 
 interface EditableImage {
   image_url: string;
@@ -1507,30 +1508,21 @@ export function ProductsManagerPanel() {
                     </div>
 
                     <div>
-                      <div className="mb-1 flex items-center justify-between">
-                        <label className="uppercase tracking-wider text-neutral-400">Description</label>
-                        <div className="flex gap-1.5 text-[10px]">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setDescription((d) => `${d}${d ? '\n• ' : '• '}`);
-                              markDirty();
-                            }}
-                            className="border border-neutral-700 px-2 py-0.5 text-neutral-300 hover:border-white cursor-pointer"
-                          >
-                            + Bullet
-                          </button>
-                        </div>
+                      <div className="mb-1.5 flex items-center justify-between">
+                        <label className="uppercase tracking-wider text-neutral-400">
+                          Description (Rich Text)
+                        </label>
+                        <span className="text-[10px] text-neutral-400">
+                          Use toolbar for Bold, Headings, Lists &amp; Expand Editor
+                        </span>
                       </div>
-                      <textarea
-                        rows={4}
+                      <RichTextEditor
                         value={description}
-                        onChange={(e) => {
-                          setDescription(e.target.value);
+                        onChange={(html) => {
+                          setDescription(html);
                           markDirty();
                         }}
-                        placeholder="Write detailed product description (3-4+ lines)..."
-                        className="w-full border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-white"
+                        placeholder="Write detailed product description with headings, bold text & bullets..."
                       />
                     </div>
 

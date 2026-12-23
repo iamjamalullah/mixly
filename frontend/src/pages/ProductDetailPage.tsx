@@ -22,6 +22,7 @@ import { Link, useParams } from 'react-router-dom';
 import { CartDrawer } from '../components/CartDrawer';
 import { CollectionHeader } from '../components/CollectionHeader';
 import { FooterSection } from '../components/FooterSection';
+import { FormattedDescription } from '../components/FormattedDescription';
 import { ProductReviewsSection, StarRow } from '../components/ProductReviewsSection';
 import { CANONICAL_ORIGIN, SeoHead, normalizeBrandText, toAbsoluteCanonical } from '../components/SeoHead';
 import { QuickViewModal } from '../components/QuickViewModal';
@@ -350,12 +351,14 @@ export function ProductDetailPage() {
       : `${product.name} — Price in Pakistan | Mixly`
     : 'Product Details | Mixly Pakistan';
 
+  const stripHtml = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
   const pdpSeoDesc = product
     ? product.meta_description?.trim()
       ? normalizeBrandText(product.meta_description)
       : normalizeBrandText(
           `${product.name} — PKR ${displayPrice.toLocaleString()} at Mixly Pakistan. ${
-            product.subtitle || product.description || 'Shop online with nationwide delivery.'
+            product.subtitle || stripHtml(product.description || '') || 'Shop online with nationwide delivery.'
           }`
         ).slice(0, 300)
     : 'Explore luxury pure leather wallets, ladies purses, belts, fragrances, and watches in PKR at Mixly Pakistan.';
@@ -374,7 +377,7 @@ export function ProductDetailPage() {
           '@type': 'Product',
           name: product.name,
           image: galleryImages.map((im) => toAbsoluteCanonical(im.image_url)),
-          description: normalizeBrandText(product.description || product.subtitle || product.name),
+          description: normalizeBrandText(stripHtml(product.description || '') || product.subtitle || product.name),
           sku: activeVariant?.sku || product.product_code,
           mpn: activeVariant?.sku || product.product_code,
           category: pdpCategoryName,
@@ -944,9 +947,9 @@ export function ProductDetailPage() {
                       </p>
                     )}
                     {product.description && (
-                      <p className="pt-1 text-sm leading-relaxed text-neutral-600">
-                        {product.description}
-                      </p>
+                      <div className="pt-1">
+                        <FormattedDescription text={product.description} />
+                      </div>
                     )}
                   </div>
 

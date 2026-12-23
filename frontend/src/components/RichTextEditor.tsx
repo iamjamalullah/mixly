@@ -121,9 +121,20 @@ function EditorSurface({
   const emitChange = () => {
     const el = editorRef.current;
     if (!el) return;
-    const html = el.innerHTML === '<br>' ? '' : el.innerHTML;
-    lastEmittedRef.current = html;
-    onChange(html);
+    const raw = el.innerHTML === '<br>' ? '' : el.innerHTML;
+    const clean = raw ? sanitizeDescriptionHtml(raw) : '';
+    lastEmittedRef.current = clean;
+    onChange(clean);
+  };
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const html = e.clipboardData?.getData('text/html');
+    if (html) {
+      e.preventDefault();
+      const clean = sanitizeDescriptionHtml(html);
+      document.execCommand('insertHTML', false, clean);
+      emitChange();
+    }
   };
 
   const exec = (command: string, arg?: string) => {
@@ -274,6 +285,7 @@ function EditorSurface({
         contentEditable
         suppressContentEditableWarning
         onInput={emitChange}
+        onPaste={handlePaste}
         onBlur={emitChange}
         data-placeholder={placeholder || 'Write detailed product description with headings, bold text & bullets...'}
         className={`${minHeightClass} overflow-y-auto px-4 py-3 text-sm leading-relaxed text-neutral-100 focus:outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-neutral-500 [&_h2]:mt-3 [&_h2]:mb-1.5 [&_h2]:text-base [&_h2]:font-semibold [&_h2]:text-white [&_h3]:mt-2.5 [&_h3]:mb-1 [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:text-white [&_p]:mb-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mb-1 [&_strong]:font-semibold [&_b]:font-semibold`}

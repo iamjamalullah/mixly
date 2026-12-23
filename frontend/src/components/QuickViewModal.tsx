@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { addToCart } from '../services/api';
 import type { Product } from '../types/hero';
+import { FormattedDescription } from './FormattedDescription';
 
 interface QuickViewModalProps {
   product: Product | null;
@@ -145,9 +146,9 @@ export function QuickViewModal({ product, onClose, onAddedToBag }: QuickViewModa
             </div>
 
             {product.description && (
-              <p className="text-xs sm:text-sm leading-relaxed text-neutral-600">
-                {product.description}
-              </p>
+              <div className="max-h-44 overflow-y-auto pr-1">
+                <FormattedDescription text={product.description} className="text-xs sm:text-sm" />
+              </div>
             )}
 
             {/* Color Swatches */}

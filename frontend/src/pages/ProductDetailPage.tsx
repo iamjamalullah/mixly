@@ -233,18 +233,6 @@ export function ProductDetailPage() {
   const activeVariant =
     colorVariants.find((v) => v.size_name === selectedSize) || colorVariants[0] || null;
 
-  const baseGalleryImages =
-    selectedDesignObj && selectedDesignObj.images.length > 0
-      ? selectedDesignObj.images.map((url, idx) => ({
-          id: -(selectedDesignObj.id * 100 + idx),
-          image_url: url,
-          alt_text: `${product?.name || ''} — ${selectedDesignObj.name}`,
-          display_order: idx,
-          is_primary: idx === 0,
-        }))
-      : product && selectedColor && selectedColor.images.length > 0
-      ? selectedColor.images
-      : product?.images || [];
   const variantImgs =
     activeVariant?.images && activeVariant.images.length > 0
       ? activeVariant.images
@@ -252,19 +240,55 @@ export function ProductDetailPage() {
       ? [activeVariant.image_url]
       : [];
 
-  const galleryImages =
-    variantImgs.length > 0
-      ? [
-          ...variantImgs.map((url, idx) => ({
-            id: -(activeVariant!.id * 100 + idx),
-            image_url: url,
-            alt_text: `${product?.name || ''} — ${activeVariant!.size_name}`,
-            display_order: idx,
-            is_primary: idx === 0,
-          })),
-          ...baseGalleryImages.filter((im) => !variantImgs.includes(im.image_url)),
-        ]
-      : baseGalleryImages;
+  const galleryImages = (() => {
+    const seen = new Set<string>();
+    const combined: Array<{
+      id: number;
+      image_url: string;
+      alt_text: string;
+      display_order: number;
+      is_primary: boolean;
+    }> = [];
+
+    const pushImg = (
+      id: number,
+      url: string,
+      alt: string,
+      isPrimary = false
+    ) => {
+      if (!url || seen.has(url)) return;
+      seen.add(url);
+      combined.push({
+        id,
+        image_url: url,
+        alt_text: alt,
+        display_order: combined.length,
+        is_primary: isPrimary,
+      });
+    };
+
+    variantImgs.forEach((url, idx) =>
+      pushImg(-(activeVariant!.id * 100 + idx), url, `${product?.name || ''} — ${activeVariant!.size_name}`, idx === 0)
+    );
+
+    if (selectedDesignObj && selectedDesignObj.images.length > 0) {
+      selectedDesignObj.images.forEach((url, idx) =>
+        pushImg(-(selectedDesignObj.id * 100 + idx), url, `${product?.name || ''} — ${selectedDesignObj.name}`, combined.length === 0 && idx === 0)
+      );
+    }
+
+    if (selectedColor && selectedColor.images.length > 0) {
+      selectedColor.images.forEach((im, idx) =>
+        pushImg(im.id, im.image_url, im.alt_text || `${product?.name || ''} — ${selectedColor.name}`, combined.length === 0 && idx === 0)
+      );
+    }
+
+    (product?.images || []).forEach((im, idx) =>
+      pushImg(im.id, im.image_url, im.alt_text || product?.name || '', combined.length === 0 && idx === 0)
+    );
+
+    return combined;
+  })();
   const mainImage = galleryImages[selectedImageIdx] || galleryImages[0];
   const videoMedia = product?.video_url ? parseVideoMedia(product.video_url) : null;
 

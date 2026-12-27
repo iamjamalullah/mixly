@@ -102,6 +102,7 @@ export function ProductDetailPage() {
   const [zoomActive, setZoomActive] = useState(false);
   const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
   const mainImgRef = useRef<HTMLDivElement | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   // Mobile Tap-to-Zoom modal
   const [mobileZoomOpen, setMobileZoomOpen] = useState(false);
@@ -288,6 +289,37 @@ export function ProductDetailPage() {
     const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
     const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
     setZoomPos({ x, y });
+  };
+
+  const handleGalleryTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (showVideo || galleryImages.length <= 1 || e.touches.length !== 1) return;
+    touchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
+  };
+
+  const handleGalleryTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (
+      showVideo ||
+      galleryImages.length <= 1 ||
+      !touchStartRef.current ||
+      e.changedTouches.length !== 1
+    ) {
+      touchStartRef.current = null;
+      return;
+    }
+    const dx = touchStartRef.current.x - e.changedTouches[0].clientX;
+    const dy = Math.abs(touchStartRef.current.y - e.changedTouches[0].clientY);
+    touchStartRef.current = null;
+
+    if (Math.abs(dx) >= 35 && Math.abs(dx) > dy) {
+      if (dx > 0) {
+        setSelectedImageIdx((prev) => (prev + 1) % galleryImages.length);
+      } else {
+        setSelectedImageIdx((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
+      }
+    }
   };
 
   const handleAddToBag = async () => {
@@ -576,12 +608,14 @@ export function ProductDetailPage() {
 
                 <div
                   ref={mainImgRef}
+                  onTouchStart={handleGalleryTouchStart}
+                  onTouchEnd={handleGalleryTouchEnd}
                   onMouseEnter={() => {
                     if (!showVideo) setZoomActive(true);
                   }}
                   onMouseLeave={() => setZoomActive(false)}
                   onMouseMove={handleMouseMove}
-                  className={`relative order-1 min-w-0 w-full aspect-square rounded-xl rounded-bl-2xl bg-neutral-50 sm:order-2 ${
+                  className={`relative order-1 min-w-0 w-full aspect-square touch-pan-y rounded-xl rounded-bl-2xl bg-neutral-50 sm:order-2 ${
                     galleryImages.length <= 1 && !videoMedia ? 'sm:col-span-2' : ''
                   }`}
                 >
@@ -631,6 +665,13 @@ export function ProductDetailPage() {
                       {discountPercent && (
                         <span className="absolute left-3 top-3 bg-red-700 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">
                           SALE · {discountPercent}% OFF
+                        </span>
+                      )}
+
+                      {/* Mobile Swipe Counter Indicator */}
+                      {galleryImages.length > 1 && (
+                        <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs lg:hidden">
+                          {selectedImageIdx + 1} / {galleryImages.length}
                         </span>
                       )}
 

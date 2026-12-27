@@ -563,26 +563,6 @@ export function ProductDetailPage() {
           </div>
         ) : (
           <>
-            {/* Breadcrumb */}
-            <nav aria-label="Breadcrumb" className="mb-6 text-xs text-neutral-500">
-              <Link to="/" className="hover:text-black">
-                Home
-              </Link>
-              {product.collections?.[0] && (
-                <>
-                  <span className="mx-2">/</span>
-                  <Link
-                    to={`/collections/${product.collections[0].slug}`}
-                    className="hover:text-black"
-                  >
-                    {product.collections[0].name}
-                  </Link>
-                </>
-              )}
-              <span className="mx-2">/</span>
-              <span className="text-neutral-900">{product.name}</span>
-            </nav>
-
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
               {/* Left: Sticky Product Gallery (Thumbnails + Main Image/Video) */}
               <div
@@ -762,50 +742,7 @@ export function ProductDetailPage() {
                   {product.name}
                 </h1>
 
-                {/* 3. Product Category */}
-                <div className="text-xs text-neutral-500">
-                  {product.primary_category ? (
-                    <Link
-                      to={`/category/${product.primary_category.slug}`}
-                      className="hover:text-black hover:underline"
-                    >
-                      {product.primary_category.name}
-                      {product.subcategory ? ` → ${product.subcategory.name}` : ''}
-                    </Link>
-                  ) : (
-                    <span>{product.category}</span>
-                  )}
-                  <span className="mx-2 text-neutral-300">|</span>
-                  <span className="font-mono text-[11px]">
-                    SKU: {activeVariant?.sku || product.product_code}
-                  </span>
-                </div>
-
-                {/* 4. Product Rating & Reviews Count */}
-                <div>
-                  <button
-                    type="button"
-                    onClick={scrollToReviews}
-                    className="inline-flex items-center gap-2 text-xs text-neutral-700 hover:text-black cursor-pointer"
-                  >
-                    {reviewSummary.totalApproved > 0 ? (
-                      <>
-                        <StarRow rating={reviewSummary.averageRating} />
-                        <span className="font-semibold">{reviewSummary.averageRating}/5</span>
-                        <span className="underline underline-offset-4">
-                          ({reviewSummary.totalApproved}{' '}
-                          {reviewSummary.totalApproved === 1 ? 'Review' : 'Reviews'})
-                        </span>
-                      </>
-                    ) : (
-                      <span className="underline underline-offset-4 text-neutral-500">
-                        Be the first to review this product.
-                      </span>
-                    )}
-                  </button>
-                </div>
-
-                {/* Color Selection */}
+                {/* 3. Color Selection (above Category/SKU & Reviews) */}
                 {activeColors.length > 0 && (
                   <div className="border-t border-neutral-100 pt-4">
                     <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em]">
@@ -846,6 +783,49 @@ export function ProductDetailPage() {
                     </div>
                   </div>
                 )}
+
+                {/* 4. Product Category & SKU */}
+                <div className="text-xs text-neutral-500">
+                  {product.primary_category ? (
+                    <Link
+                      to={`/category/${product.primary_category.slug}`}
+                      className="hover:text-black hover:underline"
+                    >
+                      {product.primary_category.name}
+                      {product.subcategory ? ` → ${product.subcategory.name}` : ''}
+                    </Link>
+                  ) : (
+                    <span>{product.category}</span>
+                  )}
+                  <span className="mx-2 text-neutral-300">|</span>
+                  <span className="font-mono text-[11px]">
+                    SKU: {activeVariant?.sku || product.product_code}
+                  </span>
+                </div>
+
+                {/* 5. Product Rating & Reviews Count */}
+                <div>
+                  <button
+                    type="button"
+                    onClick={scrollToReviews}
+                    className="inline-flex items-center gap-2 text-xs text-neutral-700 hover:text-black cursor-pointer"
+                  >
+                    {reviewSummary.totalApproved > 0 ? (
+                      <>
+                        <StarRow rating={reviewSummary.averageRating} />
+                        <span className="font-semibold">{reviewSummary.averageRating}/5</span>
+                        <span className="underline underline-offset-4">
+                          ({reviewSummary.totalApproved}{' '}
+                          {reviewSummary.totalApproved === 1 ? 'Review' : 'Reviews'})
+                        </span>
+                      </>
+                    ) : (
+                      <span className="underline underline-offset-4 text-neutral-500">
+                        Be the first to review this product.
+                      </span>
+                    )}
+                  </button>
+                </div>
 
                 {/* Design / Pattern Selection */}
                 {activeDesigns.length > 0 && (

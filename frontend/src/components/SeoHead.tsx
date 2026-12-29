@@ -87,12 +87,13 @@ export function SeoHead({
     upsertMeta('name', 'twitter:description', cleanDesc);
     upsertMeta('name', 'twitter:image', absImage);
 
-    // Replace existing managed JSON-LD scripts cleanly to prevent duplicates
-    document.head
-      .querySelectorAll('script[data-mixly-seo-ld="true"]')
-      .forEach((node) => node.remove());
-
     if (serializedJsonLd) {
+      // Replace existing managed JSON-LD scripts only when valid client-side JSON-LD is ready
+      // so SSR ProductGroup and BreadcrumbList stay intact during initial loading.
+      document.head
+        .querySelectorAll('script[data-mixly-seo-ld="true"]')
+        .forEach((node) => node.remove());
+
       const parsed = JSON.parse(serializedJsonLd) as
         | Record<string, unknown>
         | Array<Record<string, unknown>>;

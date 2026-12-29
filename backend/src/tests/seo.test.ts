@@ -17,6 +17,7 @@ const { signAdminToken } = await import('../middleware/auth.js');
 const { buildProductJsonLdSchemas, resolveSafeProductCanonical } = await import(
   '../services/productSeoService.js'
 );
+const { renderProductHtmlHandler } = await import('../routes/seoRoutes.js');
 
 await ensureDbInitialized(ensureCoreDefaults);
 
@@ -101,6 +102,8 @@ test('Server-side raw HTML injection returns product metadata, ProductGroup JSON
   assert.ok(html.includes('id="root"'));
   assert.ok(!html.includes('<script>alert(1)</script>'), 'XSS script tag must be escaped/stripped');
   assert.ok(html.includes('"@type":"ProductGroup"'));
+  assert.ok(html.includes('"color":"Black"'), 'Variant color Black must appear in SSR ProductGroup');
+  assert.ok(html.includes('"color":"Brown"'), 'Variant color Brown must appear in SSR ProductGroup');
   assert.ok(html.includes('"priceCurrency":"PKR"'));
   assert.ok(html.includes('https://schema.org/InStock'));
   assert.ok(html.includes('https://schema.org/OutOfStock'));
@@ -111,6 +114,17 @@ test('Server-side raw HTML injection returns product metadata, ProductGroup JSON
   assert.equal(res404.status, 404);
   const html404 = await res404.text();
   assert.ok(html404.includes('noindex, nofollow'));
+
+  // Simulated DB timeout -> HTTP 503 fallback (no raw JSON 500, no homepage metadata)
+  const res503 = await renderProductHtmlHandler('seo-luxury-wallet', {
+    getProductRow: async () => {
+      throw Object.assign(new Error('Query read timeout'), { code: 'ETIMEDOUT' });
+    },
+  });
+  assert.equal(res503.status, 503);
+  assert.ok(res503.html.includes('Product Temporarily Unavailable | Mixly Pakistan'));
+  assert.ok(res503.html.includes('noindex, nofollow'));
+  assert.ok(!res503.html.includes('100% Pure Leather Wallets, Ladies Purses'));
 });
 
 test('Sitemap.xml, feed.xml, robots.txt & Admin SEO Health API', async () => {

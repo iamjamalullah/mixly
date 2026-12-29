@@ -180,7 +180,13 @@ function injectProductMetaIntoHtml(
 }
 
 // Server-side Product HTML Metadata & JSON-LD Injector (for /products/:slug via Vercel rewrite)
-async function renderProductHtmlHandler(slugRaw: string) {
+export async function renderProductHtmlHandler(
+  slugRaw: string,
+  deps: {
+    getProductRow?: typeof dbGet;
+    hydrate?: typeof hydrateProducts;
+  } = {}
+) {
   const slug = String(slugRaw || '').trim();
   const templateHtml = loadFrontendIndexHtml();
 
@@ -200,19 +206,91 @@ async function renderProductHtmlHandler(slugRaw: string) {
     };
   }
 
-  const row = await dbGet<Parameters<typeof hydrateProducts>[0][0]>(
-    "SELECT * FROM products WHERE slug = ? AND is_active = 1 AND (status IS NULL OR status = 'active')",
-    [slug]
-  );
+  try {
+    const queryFn = deps.getProductRow || dbGet;
+    const hydrateFn = deps.hydrate || hydrateProducts;
 
-  if (!row) {
+    const row = await queryFn<Parameters<typeof hydrateProducts>[0][0]>(
+      "SELECT * FROM products WHERE slug = ? AND is_active = 1 AND (status IS NULL OR status = 'active')",
+      [slug]
+    );
+
+    if (!row) {
+      return {
+        status: 404,
+        html: injectProductMetaIntoHtml(templateHtml, {
+          title: 'Product Not Found | Mixly Pakistan',
+          description: 'The requested product could not be found at Mixly Pakistan.',
+          keywords: 'Mixly Pakistan',
+          canonicalUrl: `${CANONICAL_ORIGIN}/`,
+          robots: 'noindex, nofollow',
+          ogType: 'website',
+          ogImage: `${CANONICAL_ORIGIN}/uploads/logos/mixly-logo.webp`,
+          jsonLdSchemas: [],
+        }),
+      };
+    }
+
+    const [product] = await hydrateFn([row]);
+    const reviewAgg = await queryFn<{ cnt: number; avg_rating: number }>(
+      "SELECT COUNT(id) AS cnt, COALESCE(ROUND(AVG(rating), 1), 0) AS avg_rating FROM product_reviews WHERE product_id = ? AND status = 'approved'",
+      [product.id]
+    );
+    const reviewSummary = {
+      totalApproved: Number(reviewAgg?.cnt || 0),
+      averageRating: Number(reviewAgg?.avg_rating || 0),
+    };
+
+    const activeVariant =
+      product.variants.find((v) => v.is_active && v.is_in_stock) ||
+      product.variants.find((v) => v.is_active) ||
+      null;
+    const displayPrice = activeVariant ? activeVariant.effective_price : product.price;
+
+    const title = product.seo_title?.trim()
+      ? normalizeBrandText(product.seo_title)
+      : `${product.name} — Price in Pakistan | Mixly`;
+    const description = (
+      product.meta_description?.trim()
+        ? normalizeBrandText(product.meta_description)
+        : normalizeBrandText(
+            `${product.name} — PKR ${Number(displayPrice).toLocaleString()} at Mixly Pakistan. ${
+              product.subtitle || stripHtmlTags(product.description || '') || 'Shop online with nationwide delivery.'
+            }`
+          )
+    ).slice(0, 300);
+
+    const canonicalUrl = resolveSafeProductCanonical(product.slug, product.canonical_url);
+    const categoryName = product.primary_category?.name || product.category || 'Luxury Accessories';
+    const keywords = `${product.name}, ${categoryName}, Mixly Pakistan, pure leather, luxury accessories Pakistan`;
+    const primaryImg = toAbsoluteCanonicalUrl(
+      product.images?.[0]?.image_url || '/uploads/logos/mixly-logo.webp'
+    );
+    const jsonLdSchemas = buildProductJsonLdSchemas(product, reviewSummary, activeVariant);
+
     return {
-      status: 404,
+      status: 200,
       html: injectProductMetaIntoHtml(templateHtml, {
-        title: 'Product Not Found | Mixly Pakistan',
-        description: 'The requested product could not be found at Mixly Pakistan.',
+        title,
+        description,
+        keywords,
+        canonicalUrl,
+        robots: 'index, follow',
+        ogType: 'product',
+        ogImage: primaryImg,
+        jsonLdSchemas,
+      }),
+    };
+  } catch (err) {
+    const e = err as { code?: string };
+    console.error(`[seo/render-product] Transient error for slug=${slug} code=${e.code || 'UNKNOWN'}`);
+    return {
+      status: 503,
+      html: injectProductMetaIntoHtml(templateHtml, {
+        title: 'Product Temporarily Unavailable | Mixly Pakistan',
+        description: 'Product information is temporarily unavailable. Please try again shortly.',
         keywords: 'Mixly Pakistan',
-        canonicalUrl: `${CANONICAL_ORIGIN}/`,
+        canonicalUrl: `${CANONICAL_ORIGIN}/products/${encodeURIComponent(slug)}`,
         robots: 'noindex, nofollow',
         ogType: 'website',
         ogImage: `${CANONICAL_ORIGIN}/uploads/logos/mixly-logo.webp`,
@@ -220,77 +298,36 @@ async function renderProductHtmlHandler(slugRaw: string) {
       }),
     };
   }
-
-  const [product] = await hydrateProducts([row]);
-  const reviewAgg = await dbGet<{ cnt: number; avg_rating: number }>(
-    "SELECT COUNT(id) AS cnt, COALESCE(ROUND(AVG(rating), 1), 0) AS avg_rating FROM product_reviews WHERE product_id = ? AND status = 'approved'",
-    [product.id]
-  );
-  const reviewSummary = {
-    totalApproved: Number(reviewAgg?.cnt || 0),
-    averageRating: Number(reviewAgg?.avg_rating || 0),
-  };
-
-  const activeVariant =
-    product.variants.find((v) => v.is_active && v.is_in_stock) ||
-    product.variants.find((v) => v.is_active) ||
-    null;
-  const displayPrice = activeVariant ? activeVariant.effective_price : product.price;
-
-  const title = product.seo_title?.trim()
-    ? normalizeBrandText(product.seo_title)
-    : `${product.name} — Price in Pakistan | Mixly`;
-  const description = (
-    product.meta_description?.trim()
-      ? normalizeBrandText(product.meta_description)
-      : normalizeBrandText(
-          `${product.name} — PKR ${Number(displayPrice).toLocaleString()} at Mixly Pakistan. ${
-            product.subtitle || stripHtmlTags(product.description || '') || 'Shop online with nationwide delivery.'
-          }`
-        )
-  ).slice(0, 300);
-
-  const canonicalUrl = resolveSafeProductCanonical(product.slug, product.canonical_url);
-  const categoryName = product.primary_category?.name || product.category || 'Luxury Accessories';
-  const keywords = `${product.name}, ${categoryName}, Mixly Pakistan, pure leather, luxury accessories Pakistan`;
-  const primaryImg = toAbsoluteCanonicalUrl(
-    product.images?.[0]?.image_url || '/uploads/logos/mixly-logo.webp'
-  );
-  const jsonLdSchemas = buildProductJsonLdSchemas(product, reviewSummary, activeVariant);
-
-  return {
-    status: 200,
-    html: injectProductMetaIntoHtml(templateHtml, {
-      title,
-      description,
-      keywords,
-      canonicalUrl,
-      robots: 'index, follow',
-      ogType: 'product',
-      ogImage: primaryImg,
-      jsonLdSchemas,
-    }),
-  };
 }
 
 seoRouter.get('/render-product', async (req, res) => {
   const slug = String(req.query.slug || '').trim();
   const out = await renderProductHtmlHandler(slug);
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader(
-    'Cache-Control',
-    out.status === 200 ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' : 'no-store'
-  );
+  if (out.status === 503) {
+    res.setHeader('Retry-After', '60');
+    res.setHeader('Cache-Control', 'no-store');
+  } else {
+    res.setHeader(
+      'Cache-Control',
+      out.status === 200 ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' : 'no-store'
+    );
+  }
   res.status(out.status).send(out.html);
 });
 
 seoRouter.get('/products/:slug', async (req, res) => {
   const out = await renderProductHtmlHandler(req.params.slug);
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader(
-    'Cache-Control',
-    out.status === 200 ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' : 'no-store'
-  );
+  if (out.status === 503) {
+    res.setHeader('Retry-After', '60');
+    res.setHeader('Cache-Control', 'no-store');
+  } else {
+    res.setHeader(
+      'Cache-Control',
+      out.status === 200 ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' : 'no-store'
+    );
+  }
   res.status(out.status).send(out.html);
 });
 

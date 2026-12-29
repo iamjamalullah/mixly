@@ -3,6 +3,7 @@ export const CANONICAL_ORIGIN = 'https://mixly.pk';
 export interface ProductSeoVariantInput {
   id: number;
   sku: string;
+  color_id?: number | null;
   color_name?: string;
   size_name?: string;
   design_name?: string;
@@ -28,6 +29,7 @@ export interface ProductSeoInput {
   seo_title?: string;
   meta_description?: string;
   canonical_url?: string;
+  colors?: Array<{ id: number; name: string }>;
   images?: Array<{ image_url: string; alt_text?: string }>;
   variants?: ProductSeoVariantInput[];
 }
@@ -166,8 +168,12 @@ export function buildProductJsonLdSchemas(
   let mainEntity: Record<string, unknown>;
 
   if (activeVariants.length > 1) {
+    const colorNameById = new Map((product.colors || []).map((c) => [c.id, c.name]));
+    const getColorName = (v: ProductSeoVariantInput): string =>
+      (v.color_name || (v.color_id ? colorNameById.get(v.color_id) : '') || '').trim();
+
     const hasDistinctColor =
-      new Set(activeVariants.map((v) => (v.color_name || '').trim()).filter(Boolean)).size > 1;
+      new Set(activeVariants.map((v) => getColorName(v)).filter(Boolean)).size > 1;
     const hasDistinctSize =
       new Set(activeVariants.map((v) => (v.size_name || '').trim()).filter(Boolean)).size > 1;
     const variesBy: string[] = [];
@@ -191,13 +197,14 @@ export function buildProductJsonLdSchemas(
       variesBy,
       hasVariant: activeVariants.slice(0, 30).map((v) => {
         const variantAvailable = Boolean(v.is_in_stock && v.stock_quantity > 0);
-        const variantLabel = [v.color_name, v.size_name].filter(Boolean).join(' / ');
+        const colorName = getColorName(v);
+        const variantLabel = [colorName, v.size_name].filter(Boolean).join(' / ');
         return {
           '@type': 'Product',
           sku: v.sku,
           mpn: v.sku,
           name: variantLabel ? `${product.name} — ${variantLabel}` : product.name,
-          ...(v.color_name ? { color: v.color_name } : {}),
+          ...(colorName ? { color: colorName } : {}),
           ...(v.size_name ? { size: v.size_name } : {}),
           image: v.image_url ? toAbsoluteCanonicalUrl(v.image_url) : imageUrls[0],
           offers: buildOfferSchema({

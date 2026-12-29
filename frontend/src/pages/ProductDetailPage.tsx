@@ -24,7 +24,8 @@ import { CollectionHeader } from '../components/CollectionHeader';
 import { FooterSection } from '../components/FooterSection';
 import { FormattedDescription } from '../components/FormattedDescription';
 import { ProductReviewsSection, StarRow } from '../components/ProductReviewsSection';
-import { CANONICAL_ORIGIN, SeoHead, normalizeBrandText, toAbsoluteCanonical } from '../components/SeoHead';
+import { SeoHead, normalizeBrandText } from '../components/SeoHead';
+import { buildClientProductJsonLd, resolveSafeProductCanonical, stripHtmlTags } from '../utils/productSchema';
 import { QuickViewModal } from '../components/QuickViewModal';
 import { RecommendedProductsCarousel } from '../components/RecommendedProductsCarousel';
 import {
@@ -407,117 +408,24 @@ export function ProductDetailPage() {
       : `${product.name} — Price in Pakistan | Mixly`
     : 'Product Details | Mixly Pakistan';
 
-  const stripHtml = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-
   const pdpSeoDesc = product
     ? product.meta_description?.trim()
       ? normalizeBrandText(product.meta_description)
       : normalizeBrandText(
           `${product.name} — PKR ${displayPrice.toLocaleString()} at Mixly Pakistan. ${
-            product.subtitle || stripHtml(product.description || '') || 'Shop online with nationwide delivery.'
+            product.subtitle || stripHtmlTags(product.description || '') || 'Shop online with nationwide delivery.'
           }`
         ).slice(0, 300)
     : 'Explore luxury pure leather wallets, ladies purses, belts, fragrances, and watches in PKR at Mixly Pakistan.';
 
-  const pdpCanonical = product ? `/products/${product.slug}` : `/products/${slug}`;
+  const pdpCanonical = product
+    ? resolveSafeProductCanonical(product.slug, product.canonical_url)
+    : `/products/${slug}`;
   const pdpPrimaryImg = galleryImages[0]?.image_url || '/uploads/logos/mixly-logo.webp';
   const pdpCategoryName = product?.primary_category?.name || product?.category || 'Products';
-  const pdpCategoryPath = product?.primary_category?.slug
-    ? `/category/${product.primary_category.slug}`
-    : '/category/house-hold';
 
   const pdpJsonLd = product
-    ? [
-        {
-          '@context': 'https://schema.org',
-          '@type': 'Product',
-          name: product.name,
-          image: galleryImages.map((im) => toAbsoluteCanonical(im.image_url)),
-          description: normalizeBrandText(stripHtml(product.description || '') || product.subtitle || product.name),
-          sku: activeVariant?.sku || product.product_code,
-          mpn: activeVariant?.sku || product.product_code,
-          category: pdpCategoryName,
-          brand: {
-            '@type': 'Brand',
-            name:
-              product.brand && !/save\s*&\s*smile/i.test(product.brand)
-                ? product.brand
-                : 'Mixly',
-          },
-          offers: {
-            '@type': 'Offer',
-            url: toAbsoluteCanonical(pdpCanonical),
-            priceCurrency: 'PKR',
-            price: Number(displayPrice).toFixed(2),
-            priceValidUntil: `${new Date().getFullYear() + 1}-12-31`,
-            availability: isAvailable
-              ? 'https://schema.org/InStock'
-              : 'https://schema.org/OutOfStock',
-            itemCondition: 'https://schema.org/NewCondition',
-            seller: {
-              '@type': 'Organization',
-              name: 'Mixly Pakistan',
-            },
-            shippingDetails: {
-              '@type': 'OfferShippingDetails',
-              shippingDestination: {
-                '@type': 'DefinedRegion',
-                addressCountry: 'PK',
-              },
-              deliveryTime: {
-                '@type': 'ShippingDeliveryTime',
-                handlingTime: {
-                  '@type': 'QuantitativeValue',
-                  minValue: 0,
-                  maxValue: 1,
-                  unitCode: 'DAY',
-                },
-                transitTime: {
-                  '@type': 'QuantitativeValue',
-                  minValue: 2,
-                  maxValue: 5,
-                  unitCode: 'DAY',
-                },
-              },
-            },
-            hasMerchantReturnPolicy: {
-              '@type': 'MerchantReturnPolicy',
-              applicableCountry: 'PK',
-              returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-              merchantReturnDays: 7,
-              returnMethod: 'https://schema.org/ReturnByMail',
-            },
-          },
-          ...(reviewSummary.totalApproved > 0
-            ? {
-                aggregateRating: {
-                  '@type': 'AggregateRating',
-                  ratingValue: reviewSummary.averageRating,
-                  reviewCount: reviewSummary.totalApproved,
-                },
-              }
-            : {}),
-        },
-        {
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: CANONICAL_ORIGIN },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: pdpCategoryName,
-              item: toAbsoluteCanonical(pdpCategoryPath),
-            },
-            {
-              '@type': 'ListItem',
-              position: 3,
-              name: product.name,
-              item: toAbsoluteCanonical(pdpCanonical),
-            },
-          ],
-        },
-      ]
+    ? buildClientProductJsonLd(product, galleryImages, reviewSummary, activeVariant)
     : undefined;
 
   return (

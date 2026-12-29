@@ -5,7 +5,7 @@
   "outputDirectory": "frontend/dist",
   "functions": {
     "api/index.ts": {
-      "includeFiles": "backend/src/db/migrations/**"
+      "includeFiles": "{backend/src/db/migrations/**,frontend/dist/index.html,frontend/public/robots.txt}"
     }
   },
   "headers": [
@@ -36,6 +36,10 @@
     {
       "source": "/feed.xml",
       "destination": "/api/seo/feed.xml"
+    },
+    {
+      "source": "/products/:slug",
+      "destination": "/api/seo/render-product?slug=:slug"
     },
     {
       "source": "/api/(.*)",

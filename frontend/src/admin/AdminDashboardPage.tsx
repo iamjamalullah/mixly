@@ -7,6 +7,7 @@ import {
   Eye,
   EyeOff,
   FolderTree,
+  Globe,
   Home,
   Images,
   LayoutTemplate,
@@ -36,13 +37,14 @@ import { OrdersManagerPanel } from './OrdersManagerPanel';
 import { PdpSettingsPanel } from './PdpSettingsPanel';
 import { ProductsManagerPanel } from './ProductsManagerPanel';
 import { ReviewsManagerPanel } from './ReviewsManagerPanel';
+import { SeoHealthPanel } from './SeoHealthPanel';
 
 interface AdminDashboardPageProps {
   admin: AdminUser;
   onLogout: () => void;
 }
 
-type AdminTab = 'hero' | 'homepage' | 'categories' | 'products' | 'orders' | 'marketing' | 'reviews' | 'pdp' | 'footer';
+type AdminTab = 'hero' | 'homepage' | 'categories' | 'products' | 'orders' | 'marketing' | 'seo' | 'reviews' | 'pdp' | 'footer';
 const VALID_ADMIN_TABS: AdminTab[] = [
   'hero',
   'homepage',
@@ -50,6 +52,7 @@ const VALID_ADMIN_TABS: AdminTab[] = [
   'products',
   'orders',
   'marketing',
+  'seo',
   'reviews',
   'pdp',
   'footer',
@@ -199,6 +202,12 @@ export function AdminDashboardPage({ admin, onLogout }: AdminDashboardPageProps)
       icon: BarChart3,
     },
     {
+      id: 'seo' as const,
+      label: 'SEO Health',
+      badge: null,
+      icon: Globe,
+    },
+    {
       id: 'reviews' as const,
       label: 'Product Reviews',
       badge: null,
@@ -315,6 +324,8 @@ export function AdminDashboardPage({ admin, onLogout }: AdminDashboardPageProps)
             <OrdersManagerPanel />
           ) : activeTab === 'marketing' ? (
             <MarketingIntelligencePanel />
+          ) : activeTab === 'seo' ? (
+            <SeoHealthPanel />
           ) : (
             <div className="admin-light-scope">
           {activeTab === 'footer' ? (

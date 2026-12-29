@@ -1004,3 +1004,38 @@ export async function updateAdminAnalyticsSettings(payload: {
     throw new Error(json.error || 'Failed to save analytics settings');
   }
 }
+
+export interface AdminSeoHealth {
+  score: number;
+  totalActiveProducts: number;
+  multiVariantProductGroupCount: number;
+  missingSeoTitleCount: number;
+  missingMetaDescriptionCount: number;
+  missingImagesCount: number;
+  missingAltTextCount: number;
+  outOfStockCount: number;
+  totalSitemapUrls: number;
+  robotsAllowsMedia: boolean;
+  ssrMetadataEnabled: boolean;
+  issues: Array<{
+    id: number;
+    name: string;
+    slug: string;
+    product_code: string;
+    missingSeoTitle: boolean;
+    missingMetaDescription: boolean;
+    missingImages: boolean;
+    outOfStock: boolean;
+  }>;
+}
+
+export async function fetchAdminSeoHealth(): Promise<AdminSeoHealth> {
+  const res = await fetch('/api/admin/seo/health', {
+    headers: authHeaders(),
+  });
+  const json = await res.json();
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || 'Failed to load SEO health');
+  }
+  return json.health as AdminSeoHealth;
+}

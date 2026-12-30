@@ -1,0 +1,37 @@
+# MIXLY PAKISTAN
+
+> Mixly Pakistan (https://mixly.pk) is an e-commerce store based in Karachi, Pakistan offering 100% pure leather wallets, backpacks, home organizers, lifestyle accessories, and fast-charging electronics priced in Pakistani Rupees (PKR) with nationwide Cash on Delivery (COD).
+
+## Store & Catalog Overview
+- Website: https://mixly.pk
+- Currency: PKR (Pakistani Rupee)
+- Dispatch Hub: Karachi, Pakistan (Nationwide Cash on Delivery across Pakistan)
+- Product Catalog API: https://mixly.pk/api/products
+- Categories API: https://mixly.pk/api/categories
+- Product Feed (XML): https://mixly.pk/feed.xml
+- XML Sitemap: https://mixly.pk/sitemap.xml
+
+## Product Categories
+- [Men's Pure Leather Wallets](https://mixly.pk/category/men-wallet): Genuine leather bifold and coat-pocket long wallets.
+- [Bags](https://mixly.pk/category/bags): Quilted kids backpacks and everyday tote bags.
+- [Electronic Items](https://mixly.pk/category/electronic-items): 60W and 100W fast charging cables and desk organizers.
+- [House Hold](https://mixly.pk/category/house-hold): Home storage, wardrobe cabinets, jewelry & makeup organizers, and lifestyle accessories.
+
+## Buying Guides & Editorial Content
+- [Mixly Buying Guides](https://mixly.pk/blog): Practical guides for Pakistani shoppers.
+- [How to Check a Real Leather Wallet in Pakistan (5 Easy Tests)](https://mixly.pk/blog/how-to-check-real-leather-wallet-pakistan): Natural smell, grain texture, stitching, edge finish, and water drop test.
+- [Best Wallet Sizes for Daily Use: Bifold vs. Long Wallet Guide](https://mixly.pk/blog/best-wallet-sizes-daily-use-bifold-vs-long): Comparing compact 11 x 8 cm bifolds with 16.5 x 9 cm long wallets for PKR notes.
+- [Leather Wallet Care Tips for Karachi's Humid Weather](https://mixly.pk/blog/leather-wallet-care-tips-karachi-pakistan): Preventing moisture, mildew, cracking, and color fading.
+
+## Store Policies & Support
+- [About Mixly Pakistan](https://mixly.pk/about)
+- [Shipping & Delivery](https://mixly.pk/shipping-delivery)
+- [Returns & Refunds](https://mixly.pk/returns-refunds)
+- [Frequently Asked Questions](https://mixly.pk/faq)
+- [Contact Us](https://mixly.pk/contact)
+
+## Verified Contact Information
+- Email: info@mixly.pk
+- Phone / WhatsApp: +92 333 722 1552
+- WhatsApp Link: https://wa.me/923337221552
+- Location: Karachi, Sindh, Pakistan

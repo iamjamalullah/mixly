@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "name": "MIXLY PAKISTAN",
+  "short_name": "MIXLY",
+  "description": "Mixly Pakistan e-commerce store offering 100% pure leather wallets, bags, home organizers, and electronics in PKR with Cash on Delivery across Pakistan.",
+  "url": "https://mixly.pk",
+  "currency": "PKR",
+  "country": "PK",
+  "area_served": "Karachi, Pakistan",
+  "contact": {
+    "email": "info@mixly.pk",
+    "telephone": "+92 333 722 1552",
+    "whatsapp": "https://wa.me/923337221552",
+    "contact_page": "https://mixly.pk/contact"
+  },
+  "discovery": {
+    "llms_txt": "https://mixly.pk/llms.txt",
+    "sitemap_xml": "https://mixly.pk/sitemap.xml",
+    "product_feed_xml": "https://mixly.pk/feed.xml",
+    "robots_txt": "https://mixly.pk/robots.txt"
+  },
+  "resources": {
+    "catalog_api": {
+      "url": "https://mixly.pk/api/products",
+      "method": "GET",
+      "content_type": "application/json",
+      "public": true
+    },
+    "categories_api": {
+      "url": "https://mixly.pk/api/categories",
+      "method": "GET",
+      "content_type": "application/json",
+      "public": true
+    },
+    "product_detail_pattern": "https://mixly.pk/products/{slug}",
+    "category_detail_pattern": "https://mixly.pk/category/{slug}",
+    "blog_index": "https://mixly.pk/blog",
+    "blog_post_pattern": "https://mixly.pk/blog/{slug}"
+  },
+  "categories": [
+    {
+      "slug": "men-wallet",
+      "name": "Men Wallet",
+      "url": "https://mixly.pk/category/men-wallet"
+    },
+    {
+      "slug": "bags",
+      "name": "Bags",
+      "url": "https://mixly.pk/category/bags"
+    },
+    {
+      "slug": "electronic-items",
+      "name": "Electronic Items",
+      "url": "https://mixly.pk/category/electronic-items"
+    },
+    {
+      "slug": "house-hold",
+      "name": "House Hold",
+      "url": "https://mixly.pk/category/house-hold"
+    }
+  ],
+  "buying_guides": [
+    {
+      "slug": "how-to-check-real-leather-wallet-pakistan",
+      "title": "How to Check a Real Leather Wallet in Pakistan (5 Easy Tests)",
+      "url": "https://mixly.pk/blog/how-to-check-real-leather-wallet-pakistan"
+    },
+    {
+      "slug": "best-wallet-sizes-daily-use-bifold-vs-long",
+      "title": "Best Wallet Sizes for Daily Use: Bifold vs. Long Wallet Guide",
+      "url": "https://mixly.pk/blog/best-wallet-sizes-daily-use-bifold-vs-long"
+    },
+    {
+      "slug": "leather-wallet-care-tips-karachi-pakistan",
+      "title": "Leather Wallet Care Tips for Karachi's Humid Weather",
+      "url": "https://mixly.pk/blog/leather-wallet-care-tips-karachi-pakistan"
+    }
+  ],
+  "policies": {
+    "about": "https://mixly.pk/about",
+    "shipping_delivery": "https://mixly.pk/shipping-delivery",
+    "returns_refunds": "https://mixly.pk/returns-refunds",
+    "faq": "https://mixly.pk/faq",
+    "privacy_policy": "https://mixly.pk/privacy-policy",
+    "terms_and_conditions": "https://mixly.pk/terms-and-conditions"
+  }
+}

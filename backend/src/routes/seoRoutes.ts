@@ -770,6 +770,52 @@ ${itemsXml}
 });
 
 // ---------------- ADMIN SEO HEALTH MONITORING ----------------
+function readPublicDiscoveryFile(relPath: string): string | null {
+  const candidates = [
+    path.resolve(process.cwd(), 'frontend/dist', relPath),
+    path.resolve(process.cwd(), '../frontend/dist', relPath),
+    path.resolve(process.cwd(), 'frontend/public', relPath),
+    path.resolve(process.cwd(), '../frontend/public', relPath),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) return fs.readFileSync(p, 'utf8');
+  }
+  return null;
+}
+
+seoRouter.get('/llms.txt', (_req, res) => {
+  const content = readPublicDiscoveryFile('llms.txt');
+  if (!content) {
+    res.status(404).type('text/plain').send('llms.txt not found');
+    return;
+  }
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=900');
+  res.send(content);
+});
+
+seoRouter.get('/.well-known/ai-catalog.json', (_req, res) => {
+  const content = readPublicDiscoveryFile('.well-known/ai-catalog.json');
+  if (!content) {
+    res.status(404).json({ error: 'ai-catalog.json not found' });
+    return;
+  }
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=900');
+  res.send(content);
+});
+
+seoRouter.get('/.well-known/ard.json', (_req, res) => {
+  const content = readPublicDiscoveryFile('.well-known/ard.json');
+  if (!content) {
+    res.status(404).json({ error: 'ard.json not found' });
+    return;
+  }
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=900');
+  res.send(content);
+});
+
 adminSeoRouter.use(requireAdmin);
 
 adminSeoRouter.get('/health', async (_req, res) => {

@@ -2,6 +2,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { CategoryRef, Product } from '../types/hero';
+import { toSizedMediaUrl } from '../utils/imageUrl';
 
 const FIVE_MINUTES_MS = 5 * 60 * 1000;
 
@@ -247,9 +248,12 @@ export function CircularCategorySlider({
               <div className="mx-auto aspect-square w-[112px] sm:w-[168px] md:w-[192px] overflow-hidden rounded-full border-2 border-[#C99E2C] bg-neutral-50 p-0.5 shadow-xs">
                 {imgSrc ? (
                   <img
-                    src={imgSrc}
+                    src={toSizedMediaUrl(imgSrc, 400)}
                     alt={cat.name}
+                    width={192}
+                    height={192}
                     loading={absOff <= 1 ? 'eager' : 'lazy'}
+                    decoding="async"
                     draggable={false}
                     className="h-full w-full rounded-full object-cover object-top transition-transform duration-500 hover:scale-105"
                   />

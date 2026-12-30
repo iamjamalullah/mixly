@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { HeroSlide, TextAlignment, TextPosition } from '../types/hero';
+import { toSizedMediaUrl } from '../utils/imageUrl';
 
 interface HeroSlideViewProps {
   slide: HeroSlide;
@@ -58,10 +59,12 @@ export function HeroSlideView({
         />
       ) : (
         <picture>
-          <source media="(max-width: 767px)" srcSet={slide.mobile_image} />
+          <source media="(max-width: 767px)" srcSet={toSizedMediaUrl(slide.mobile_image, 640)} />
           <img
-            src={slide.desktop_image}
+            src={toSizedMediaUrl(slide.desktop_image, 1200)}
             alt={slide.image_alt || slide.title}
+            width={1440}
+            height={640}
             loading={isFirst ? 'eager' : 'lazy'}
             fetchPriority={isFirst ? 'high' : 'auto'}
             decoding={isFirst ? 'sync' : 'async'}

@@ -8,10 +8,6 @@ Allow: /api/pdp-settings
 Allow: /api/homepage-settings
 Allow: /api/hero-slides
 Allow: /api/footer
-Disallow: /admin
-Disallow: /admin/
-Disallow: /checkout
-Disallow: /track-order
 Disallow: /api/
 
 Sitemap: https://mixly.pk/sitemap.xml

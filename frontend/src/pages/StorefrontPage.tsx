@@ -115,23 +115,6 @@ export function StorefrontPage() {
     () => [
       {
         '@context': 'https://schema.org',
-        '@type': 'Store',
-        name: 'Mixly Pakistan',
-        url: CANONICAL_ORIGIN,
-        logo: `${CANONICAL_ORIGIN}/uploads/logos/mixly-logo.webp`,
-        image: `${CANONICAL_ORIGIN}/uploads/logos/mixly-logo.webp`,
-        description:
-          'Mixly Pakistan — Luxury house of 100% pure leather wallets, ladies purses, handcrafted leather belts, signature fragrances, and timeless watches.',
-        priceRange: 'PKR',
-        email: footer?.contact_email || 'info@mixly.pk',
-        telephone: footer?.contact_phone || '0333 7221552',
-        address: {
-          '@type': 'PostalAddress',
-          addressCountry: 'PK',
-        },
-      },
-      {
-        '@context': 'https://schema.org',
         '@type': 'WebSite',
         name: 'Mixly Pakistan',
         url: CANONICAL_ORIGIN,
@@ -142,7 +125,7 @@ export function StorefrontPage() {
         },
       },
     ],
-    [footer?.contact_email, footer?.contact_phone, firstCategorySlug]
+    [firstCategorySlug]
   );
 
   return (
@@ -176,26 +159,38 @@ export function StorefrontPage() {
         />
 
         {/* Dynamic Homepage Product Sections (New Arrival RTL + Infinite Featured Products + Custom) */}
-        {homepageSections
-          .filter((sec) => sec.enabled)
-          .map((sec) => (
-            <HomepageProductSection
-              key={sec.id}
-              section={sec}
-              allProducts={allProducts}
-              firstCategorySlug={firstCategorySlug}
-              onQuickView={setQuickViewProduct}
-              onAddedToBag={() => {
-                refreshCart();
-                setCartOpen(true);
-              }}
-            />
-          ))}
+        {loading && allProducts.length === 0 ? (
+          <section aria-hidden="true" className="mx-auto max-w-7xl px-4 py-10 sm:px-8 sm:py-14">
+            <div className="grid min-h-[720px] grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4 sm:gap-5">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="aspect-[4/5] w-full animate-pulse bg-neutral-100" />
+              ))}
+            </div>
+          </section>
+        ) : (
+          <div className="below-fold-section">
+            {homepageSections
+              .filter((sec) => sec.enabled)
+              .map((sec) => (
+                <HomepageProductSection
+                  key={sec.id}
+                  section={sec}
+                  allProducts={allProducts}
+                  firstCategorySlug={firstCategorySlug}
+                  onQuickView={setQuickViewProduct}
+                  onAddedToBag={() => {
+                    refreshCart();
+                    setCartOpen(true);
+                  }}
+                />
+              ))}
+          </div>
+        )}
 
         {/* Brand Introduction & Luxury Heritage Section (Primary H1 + Internal Links) */}
         <section
           aria-label="About Mixly Pakistan"
-          className="border-t border-[#D3AB34]/20 bg-[#FAF8F4] px-4 py-12 sm:px-8 sm:py-14"
+          className="below-fold-section border-t border-[#D3AB34]/20 bg-[#FAF8F4] px-4 py-12 sm:px-8 sm:py-14"
         >
           <div className="mx-auto max-w-5xl text-center">
             <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#9A7418]">

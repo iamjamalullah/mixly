@@ -104,17 +104,24 @@ function wrapRouterAsync(router: Router): Router {
 
 const publicEdgeCache: express.RequestHandler = (req, res, next) => {
   if (req.method === 'GET') {
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=10, stale-while-revalidate=30');
+    res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=60, stale-while-revalidate=300');
   }
   next();
 };
 
 const catalogEdgeCache: express.RequestHandler = (req, res, next) => {
   if (req.method === 'GET') {
-    res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=60, stale-while-revalidate=300');
+    res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=120, stale-while-revalidate=600');
   }
   next();
 };
+
+const noindexApiHeader: express.RequestHandler = (_req, res, next) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  next();
+};
+
+app.use(['/api/admin', '/api/orders', '/api/cart'], noindexApiHeader);
 
 app.use('/api/hero-slides', publicEdgeCache, wrapRouterAsync(publicHeroRouter));
 app.use('/api/footer', publicEdgeCache, wrapRouterAsync(publicFooterRouter));

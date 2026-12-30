@@ -13,6 +13,7 @@ import {
   toAbsoluteCanonicalUrl,
 } from '../services/productSeoService.js';
 import { hydrateProducts } from './collectionRoutes.js';
+import { ensureCategorySeoColumns } from './categoryRoutes.js';
 
 export const seoRouter = Router();
 export const adminSeoRouter = Router();
@@ -92,6 +93,7 @@ function injectProductMetaIntoHtml(
     ogType: string;
     ogImage: string;
     jsonLdSchemas: Array<Record<string, unknown>>;
+    preloadImageUrl?: string;
   }
 ): string {
   const escTitle = escapeHtmlAttr(params.title);
@@ -166,6 +168,13 @@ function injectProductMetaIntoHtml(
 
   // Strip any previously injected SEO JSON-LD scripts and insert fresh ones
   html = html.replace(/<script[^>]*data-mixly-seo-ld=["']true["'][^>]*>[\s\S]*?<\/script>/gi, '');
+  if (params.preloadImageUrl) {
+    const escPreload = escapeHtmlAttr(params.preloadImageUrl);
+    html = html.replace(
+      '</head>',
+      `    <link rel="preload" as="image" href="${escPreload}" fetchpriority="high" />\n  </head>`
+    );
+  }
   if (params.jsonLdSchemas.length > 0) {
     const ldTags = params.jsonLdSchemas
       .map(
@@ -268,6 +277,10 @@ export async function renderProductHtmlHandler(
     );
     const jsonLdSchemas = buildProductJsonLdSchemas(product, reviewSummary, activeVariant);
 
+    const preloadImageUrl = /\/api\/media\//i.test(primaryImg)
+      ? `${primaryImg}${primaryImg.includes('?') ? '&' : '?'}w=800`
+      : primaryImg;
+
     return {
       status: 200,
       html: injectProductMetaIntoHtml(templateHtml, {
@@ -278,6 +291,7 @@ export async function renderProductHtmlHandler(
         robots: 'index, follow',
         ogType: 'product',
         ogImage: primaryImg,
+        preloadImageUrl,
         jsonLdSchemas,
       }),
     };
@@ -331,6 +345,289 @@ seoRouter.get('/products/:slug', async (req, res) => {
   res.status(out.status).send(out.html);
 });
 
+async function renderListingHtmlHandler(kind: 'category' | 'collection', slugRaw: string) {
+  const slug = String(slugRaw || '').trim();
+  const templateHtml = loadFrontendIndexHtml();
+  const prefix = kind === 'category' ? '/category' : '/collections';
+
+  if (!slug || !/^[a-z0-9-]+$/i.test(slug)) {
+    return {
+      status: 404,
+      html: injectProductMetaIntoHtml(templateHtml, {
+        title: `${kind === 'category' ? 'Category' : 'Collection'} Not Found | Mixly Pakistan`,
+        description: 'The requested catalog page could not be found at Mixly Pakistan.',
+        keywords: 'Mixly Pakistan',
+        canonicalUrl: `${CANONICAL_ORIGIN}/`,
+        robots: 'noindex, nofollow',
+        ogType: 'website',
+        ogImage: `${CANONICAL_ORIGIN}/uploads/logos/mixly-logo.webp`,
+        jsonLdSchemas: [],
+      }),
+    };
+  }
+
+  try {
+    if (kind === 'category') {
+      await ensureCategorySeoColumns();
+    }
+    const table = kind === 'category' ? 'categories' : 'collections';
+    const row =
+      kind === 'category'
+        ? await dbGet<{ name: string; slug: string; description?: string; seo_title?: string; meta_description?: string }>(
+            'SELECT name, slug, description, seo_title, meta_description FROM categories WHERE slug = ? AND is_active = 1',
+            [slug]
+          )
+        : await dbGet<{ name: string; slug: string; description?: string; seo_title?: string; seo_description?: string }>(
+            'SELECT name, slug, description, seo_title, seo_description FROM collections WHERE slug = ? AND is_active = 1',
+            [slug]
+          );
+
+    if (!row) {
+      return {
+        status: 404,
+        html: injectProductMetaIntoHtml(templateHtml, {
+          title: `${kind === 'category' ? 'Category' : 'Collection'} Not Found | Mixly Pakistan`,
+          description: 'The requested catalog page could not be found at Mixly Pakistan.',
+          keywords: 'Mixly Pakistan',
+          canonicalUrl: `${CANONICAL_ORIGIN}/`,
+          robots: 'noindex, nofollow',
+          ogType: 'website',
+          ogImage: `${CANONICAL_ORIGIN}/uploads/logos/mixly-logo.webp`,
+          jsonLdSchemas: [],
+        }),
+      };
+    }
+
+    const canonicalUrl = `${CANONICAL_ORIGIN}${prefix}/${encodeURIComponent(row.slug)}`;
+    const customTitle = row.seo_title?.trim() ? normalizeBrandText(row.seo_title) : '';
+    const title = customTitle || `${row.name} — Shop Online in Pakistan | Mixly`;
+    const customMeta =
+      'meta_description' in row && row.meta_description?.trim()
+        ? row.meta_description
+        : 'seo_description' in row && row.seo_description?.trim()
+          ? row.seo_description
+          : '';
+    const description = normalizeBrandText(
+      customMeta ||
+        row.description?.trim() ||
+        `Explore ${row.name} at Mixly Pakistan. Luxury 100% pure leather wallets, ladies purses, belts, fragrances & watches with nationwide Cash on Delivery.`
+    ).slice(0, 300);
+
+    return {
+      status: 200,
+      html: injectProductMetaIntoHtml(templateHtml, {
+        title,
+        description,
+        keywords: `${row.name}, Mixly Pakistan, pure leather, luxury accessories Pakistan`,
+        canonicalUrl,
+        robots: 'index, follow',
+        ogType: 'website',
+        ogImage: `${CANONICAL_ORIGIN}/uploads/logos/mixly-logo.webp`,
+        jsonLdSchemas: [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: CANONICAL_ORIGIN },
+              { '@type': 'ListItem', position: 2, name: row.name, item: canonicalUrl },
+            ],
+          },
+        ],
+      }),
+    };
+  } catch {
+    return {
+      status: 200,
+      html: injectProductMetaIntoHtml(templateHtml, {
+        title: 'Shop Luxury Accessories | Mixly Pakistan',
+        description: 'Explore luxury accessories at Mixly Pakistan.',
+        keywords: 'Mixly Pakistan',
+        canonicalUrl: `${CANONICAL_ORIGIN}${prefix}/${encodeURIComponent(slug)}`,
+        robots: 'index, follow',
+        ogType: 'website',
+        ogImage: `${CANONICAL_ORIGIN}/uploads/logos/mixly-logo.webp`,
+        jsonLdSchemas: [],
+      }),
+    };
+  }
+}
+
+seoRouter.get('/render-category', async (req, res) => {
+  const out = await renderListingHtmlHandler('category', String(req.query.slug || ''));
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader(
+    'Cache-Control',
+    out.status === 200 ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' : 'no-store'
+  );
+  res.status(out.status).send(out.html);
+});
+
+seoRouter.get('/render-collection', async (req, res) => {
+  const out = await renderListingHtmlHandler('collection', String(req.query.slug || ''));
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader(
+    'Cache-Control',
+    out.status === 200 ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' : 'no-store'
+  );
+  res.status(out.status).send(out.html);
+});
+
+seoRouter.get('/category/:slug', async (req, res) => {
+  const out = await renderListingHtmlHandler('category', req.params.slug);
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader(
+    'Cache-Control',
+    out.status === 200 ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' : 'no-store'
+  );
+  res.status(out.status).send(out.html);
+});
+
+seoRouter.get('/collections/:slug', async (req, res) => {
+  const out = await renderListingHtmlHandler('collection', req.params.slug);
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader(
+    'Cache-Control',
+    out.status === 200 ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' : 'no-store'
+  );
+  res.status(out.status).send(out.html);
+});
+
+const SSR_BLOG_META: Record<
+  string,
+  { title: string; description: string; image: string; headline: string }
+> = {
+  'how-to-check-real-leather-wallet-pakistan': {
+    title: 'How to Check a Real Leather Wallet in Pakistan (5 Easy Tests) | Mixly',
+    description:
+      'Learn 5 practical tests to verify genuine leather wallets in Pakistan: natural smell, grain texture, stitching, edge finish, and water absorption.',
+    image: `${CANONICAL_ORIGIN}/api/media/13d51ef2-6553-4b6a-9325-61c0129f0f59.webp`,
+    headline: 'How to Check a Real Leather Wallet in Pakistan (5 Easy Tests)',
+  },
+  'best-wallet-sizes-daily-use-bifold-vs-long': {
+    title: 'Best Wallet Sizes for Daily Use: Bifold vs. Long Wallet | Mixly',
+    description:
+      'Compare bifold (11 × 8 cm) vs long coat-pocket wallets (16.5 × 9 cm) for Pakistani currency notes, card slots, and daily pocket comfort.',
+    image: `${CANONICAL_ORIGIN}/api/media/1dc11ab3-c5d7-4adf-af3d-0c74a19a0cbe.webp`,
+    headline: 'Best Wallet Sizes for Daily Use: Bifold vs. Long Wallet Guide',
+  },
+  'leather-wallet-care-tips-karachi-pakistan': {
+    title: "Leather Wallet Care Tips for Karachi's Humid Weather | Mixly",
+    description:
+      "Protect your pure leather wallet from Karachi humidity, monsoon moisture, fungus, cracking, and color fading with these simple care habits.",
+    image: `${CANONICAL_ORIGIN}/api/media/0a82875c-d411-4c14-bdf4-3b64b448d659.webp`,
+    headline: "Leather Wallet Care Tips for Karachi's Humid Weather",
+  },
+};
+
+function renderBlogHtmlHandler(slugRaw: string) {
+  const slug = String(slugRaw || '').trim();
+  const templateHtml = loadFrontendIndexHtml();
+  if (!slug) {
+    return {
+      status: 200,
+      html: injectProductMetaIntoHtml(templateHtml, {
+        title: 'Leather Buying Guides & Care Tips | Mixly Pakistan',
+        description:
+          "Read Mixly Pakistan buying guides on checking real leather wallets, choosing bifold vs long wallet sizes, and caring for leather in Karachi's climate.",
+        keywords: 'Mixly Pakistan, leather wallet guide, bifold vs long wallet, Karachi leather care',
+        canonicalUrl: `${CANONICAL_ORIGIN}/blog`,
+        robots: 'index, follow',
+        ogType: 'website',
+        ogImage: `${CANONICAL_ORIGIN}/uploads/logos/mixly-logo.webp`,
+        jsonLdSchemas: [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Blog',
+            name: 'Mixly Pakistan Buying Guides',
+            url: `${CANONICAL_ORIGIN}/blog`,
+          },
+        ],
+      }),
+    };
+  }
+  const meta = SSR_BLOG_META[slug];
+  if (!meta) {
+    return {
+      status: 404,
+      html: injectProductMetaIntoHtml(templateHtml, {
+        title: 'Guide Not Found | Mixly Pakistan',
+        description: 'The requested buying guide could not be found at Mixly Pakistan.',
+        keywords: 'Mixly Pakistan',
+        canonicalUrl: `${CANONICAL_ORIGIN}/blog`,
+        robots: 'noindex, nofollow',
+        ogType: 'website',
+        ogImage: `${CANONICAL_ORIGIN}/uploads/logos/mixly-logo.webp`,
+        jsonLdSchemas: [],
+      }),
+    };
+  }
+  const canonicalUrl = `${CANONICAL_ORIGIN}/blog/${encodeURIComponent(slug)}`;
+  return {
+    status: 200,
+    html: injectProductMetaIntoHtml(templateHtml, {
+      title: meta.title,
+      description: meta.description,
+      keywords: `${meta.headline}, Mixly Pakistan, pure leather wallet`,
+      canonicalUrl,
+      robots: 'index, follow',
+      ogType: 'article',
+      ogImage: meta.image,
+      jsonLdSchemas: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: meta.headline,
+          description: meta.description,
+          image: meta.image,
+          mainEntityOfPage: canonicalUrl,
+          author: { '@type': 'Organization', name: 'MIXLY', url: CANONICAL_ORIGIN },
+          publisher: {
+            '@type': 'Organization',
+            name: 'MIXLY',
+            logo: { '@type': 'ImageObject', url: `${CANONICAL_ORIGIN}/uploads/logos/mixly-logo.webp` },
+          },
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: CANONICAL_ORIGIN },
+            { '@type': 'ListItem', position: 2, name: 'Blog', item: `${CANONICAL_ORIGIN}/blog` },
+            { '@type': 'ListItem', position: 3, name: meta.headline, item: canonicalUrl },
+          ],
+        },
+      ],
+    }),
+  };
+}
+
+seoRouter.get('/render-blog', (req, res) => {
+  const out = renderBlogHtmlHandler(String(req.query.slug || ''));
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader(
+    'Cache-Control',
+    out.status === 200 ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' : 'no-store'
+  );
+  res.status(out.status).send(out.html);
+});
+
+seoRouter.get('/blog', (_req, res) => {
+  const out = renderBlogHtmlHandler('');
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+  res.status(out.status).send(out.html);
+});
+
+seoRouter.get('/blog/:slug', (req, res) => {
+  const out = renderBlogHtmlHandler(req.params.slug);
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader(
+    'Cache-Control',
+    out.status === 200 ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' : 'no-store'
+  );
+  res.status(out.status).send(out.html);
+});
+
 seoRouter.get('/sitemap.xml', async (_req, res) => {
   const [categories, collections, productRows] = await Promise.all([
     dbAll<{ slug: string }>(
@@ -358,6 +655,10 @@ seoRouter.get('/sitemap.xml', async (_req, res) => {
 
   const staticRoutes = [
     { loc: '/', changefreq: 'daily', priority: '1.0' },
+    { loc: '/blog', changefreq: 'weekly', priority: '0.8' },
+    { loc: '/blog/how-to-check-real-leather-wallet-pakistan', changefreq: 'monthly', priority: '0.75' },
+    { loc: '/blog/best-wallet-sizes-daily-use-bifold-vs-long', changefreq: 'monthly', priority: '0.75' },
+    { loc: '/blog/leather-wallet-care-tips-karachi-pakistan', changefreq: 'monthly', priority: '0.75' },
     { loc: '/about', changefreq: 'monthly', priority: '0.7' },
     { loc: '/contact', changefreq: 'monthly', priority: '0.7' },
     { loc: '/faq', changefreq: 'monthly', priority: '0.7' },
@@ -392,9 +693,10 @@ seoRouter.get('/sitemap.xml', async (_req, res) => {
   for (const p of products) {
     if (!p.slug) continue;
     const imgUrl = toAbsoluteCanonicalUrl(p.images?.[0]?.image_url || '');
-    const imgAlt = p.images?.[0]?.alt_text || p.name;
+    const cleanProdName = normalizeBrandText(p.name);
+    const imgAlt = normalizeBrandText(p.images?.[0]?.alt_text || p.name);
     const imageTag = imgUrl
-      ? `\n    <image:image>\n      <image:loc>${escapeXml(imgUrl)}</image:loc>\n      <image:title>${escapeXml(p.name)}</image:title>\n      <image:caption>${escapeXml(imgAlt)}</image:caption>\n    </image:image>`
+      ? `\n    <image:image>\n      <image:loc>${escapeXml(imgUrl)}</image:loc>\n      <image:title>${escapeXml(cleanProdName)}</image:title>\n      <image:caption>${escapeXml(imgAlt)}</image:caption>\n    </image:image>`
       : '';
     const lastmod = updatedById.get(p.id) || nowIso;
     const productCanonical = resolveSafeProductCanonical(p.slug, p.canonical_url);
@@ -428,11 +730,14 @@ seoRouter.get('/feed.xml', async (_req, res) => {
         p.compare_at_price && p.compare_at_price > p.price
           ? `\n      <g:sale_price>${Number(p.price).toFixed(2)} PKR</g:sale_price>`
           : '';
-      const desc = stripHtmlTags(p.description || '') || p.subtitle || `${p.name} available at Mixly Pakistan.`;
+      const cleanName = normalizeBrandText(p.name);
+      const desc = normalizeBrandText(
+        stripHtmlTags(p.description || '') || p.subtitle || `${cleanName} available at Mixly Pakistan.`
+      );
 
       return `    <item>
       <g:id>${escapeXml(p.product_code || String(p.id))}</g:id>
-      <g:title>${escapeXml(p.name)}</g:title>
+      <g:title>${escapeXml(cleanName)}</g:title>
       <g:description>${escapeXml(desc)}</g:description>
       <g:link>${escapeXml(link)}</g:link>${
         img ? `\n      <g:image_link>${escapeXml(img)}</g:image_link>` : ''

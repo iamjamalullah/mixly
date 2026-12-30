@@ -4,6 +4,7 @@ import { CartDrawer } from '../components/CartDrawer';
 import { CollectionHeader } from '../components/CollectionHeader';
 import { FooterSection } from '../components/FooterSection';
 import { CANONICAL_ORIGIN, SeoHead } from '../components/SeoHead';
+import { BRAND_SEO } from '../config/brandSeo';
 import {
   fetchCart,
   fetchPdpSettings,
@@ -245,16 +246,75 @@ export function InfoPage({ kind }: InfoPageProps) {
                 </p>
                 <p>
                   <strong>Phone / WhatsApp:</strong>{' '}
-                  <a href={`tel:${contactPhone.replace(/\s+/g, '')}`} className="text-[#9A7418] underline">
-                    {contactPhone}
+                  <a
+                    href={BRAND_SEO.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#9A7418] underline"
+                  >
+                    {BRAND_SEO.whatsappDisplay}
                   </a>
                 </p>
                 <p>
                   <strong>Support Hours:</strong> {supportHours}
                 </p>
                 <p>
-                  <strong>Dispatch Hub:</strong> {originCity}, Pakistan
+                  <strong>Dispatch Hub:</strong>{' '}
+                  {BRAND_SEO.pickupAddress.streetAddress
+                    ? `${BRAND_SEO.pickupAddress.streetAddress}, `
+                    : ''}
+                  {originCity}, Pakistan
                 </p>
+                <div className="flex flex-wrap items-center gap-3 pt-2 text-xs">
+                  <a
+                    href={BRAND_SEO.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border border-neutral-300 bg-white px-3 py-1.5 font-medium text-neutral-800 hover:border-neutral-900"
+                  >
+                    WhatsApp Support
+                  </a>
+                  {BRAND_SEO.social.facebook && (
+                    <a
+                      href={BRAND_SEO.social.facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full border border-neutral-300 bg-white px-3 py-1.5 font-medium text-neutral-800 hover:border-neutral-900"
+                    >
+                      Facebook
+                    </a>
+                  )}
+                  {BRAND_SEO.social.instagram && (
+                    <a
+                      href={BRAND_SEO.social.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full border border-neutral-300 bg-white px-3 py-1.5 font-medium text-neutral-800 hover:border-neutral-900"
+                    >
+                      Instagram
+                    </a>
+                  )}
+                  {BRAND_SEO.social.tiktok && (
+                    <a
+                      href={BRAND_SEO.social.tiktok}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full border border-neutral-300 bg-white px-3 py-1.5 font-medium text-neutral-800 hover:border-neutral-900"
+                    >
+                      TikTok
+                    </a>
+                  )}
+                  {BRAND_SEO.googleReviewUrl && (
+                    <a
+                      href={BRAND_SEO.googleReviewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full border border-[#D3AB34] bg-[#FDF8EC] px-3 py-1.5 font-semibold text-[#7A5B10] hover:border-[#9A7418]"
+                    >
+                      ★ Review us on Google
+                    </a>
+                  )}
+                </div>
               </div>
               <p>
                 You can also{' '}

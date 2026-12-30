@@ -432,6 +432,9 @@ export async function createAdminCategory(payload: {
   slug: string;
   parent_id: number | null;
   image_url?: string;
+  description?: string;
+  seo_title?: string;
+  meta_description?: string;
   display_order: number;
   is_active: boolean;
 }): Promise<CategoryRef> {
@@ -449,6 +452,9 @@ export async function updateAdminCategory(
     slug: string;
     parent_id: number | null;
     image_url?: string;
+    description?: string;
+    seo_title?: string;
+    meta_description?: string;
     display_order: number;
     is_active: boolean;
   }

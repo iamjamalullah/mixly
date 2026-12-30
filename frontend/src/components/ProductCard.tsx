@@ -4,9 +4,11 @@ import { Link } from 'react-router-dom';
 import { addToCart } from '../services/api';
 import { trackAddToCart, trackSelectItem } from '../services/analytics';
 import type { Product } from '../types/hero';
+import { buildMediaSrcSet, toSizedMediaUrl } from '../utils/imageUrl';
 
 interface ProductCardProps {
   product: Product;
+  priority?: boolean;
   isWishlisted?: boolean;
   onToggleWishlist?: (productId: number) => void;
   onQuickView: (product: Product) => void;
@@ -15,6 +17,7 @@ interface ProductCardProps {
 
 export function ProductCard({
   product,
+  priority = false,
   onQuickView,
   onAddedToBag,
 }: ProductCardProps) {
@@ -186,9 +189,18 @@ export function ProductCard({
             {images.map((img, idx) => (
               <img
                 key={img.id}
-                src={img.image_url}
-                alt={img.alt_text || `${product.name} view ${idx + 1}`}
-                loading={idx === 0 ? 'eager' : 'lazy'}
+                src={toSizedMediaUrl(img.image_url, 400)}
+                srcSet={buildMediaSrcSet(img.image_url, [200, 400, 640])}
+                sizes="(max-width: 640px) 50vw, 25vw"
+                width={400}
+                height={500}
+                alt={
+                  img.alt_text && images.filter((x) => x.alt_text === img.alt_text).length === 1
+                    ? img.alt_text
+                    : `${product.name} — view ${idx + 1}`
+                }
+                loading={priority && idx === 0 ? 'eager' : 'lazy'}
+                fetchPriority={priority && idx === 0 ? 'high' : 'auto'}
                 decoding="async"
                 className="h-full w-full shrink-0 object-cover select-none"
                 draggable={false}

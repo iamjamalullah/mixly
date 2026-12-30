@@ -180,10 +180,11 @@ export function CollectionPage() {
 
   const canonicalRoute = isCategoryRoute ? `/category/${slug}` : `/collections/${slug}`;
   const categorySeoTitle = collection
-    ? `${collection.name} — Luxury Collection | Mixly Pakistan`
+    ? collection.seo_title?.trim() || `${collection.name} — Luxury Collection | Mixly Pakistan`
     : 'Luxury Collections | Mixly Pakistan';
   const categorySeoDesc =
-    collection?.description ||
+    collection?.seo_description?.trim() ||
+    collection?.description?.trim() ||
     (collection
       ? `Explore ${collection.name} at Mixly Pakistan. Shop 100% pure leather wallets, ladies purses, belts, signature fragrances, and luxury watches in PKR with nationwide Cash on Delivery.`
       : 'Explore luxury leather wallets, ladies purses, belts, fragrances, and watches at Mixly Pakistan.');
@@ -357,12 +358,12 @@ export function CollectionPage() {
       )}
 
       {/* Product Grid */}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-10">
+      <main className="mx-auto min-h-[680px] max-w-7xl px-4 py-8 sm:px-8 sm:py-10">
         {loading ? (
           <div className="grid grid-cols-2 gap-x-2 gap-y-6 md:grid-cols-3 lg:grid-cols-4 sm:gap-x-3 sm:gap-y-8">
-            {Array.from({ length: 4 }).map((_, i) => (
+            {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="space-y-3">
-                <div className="aspect-square w-full animate-pulse rounded-xl rounded-bl-2xl bg-neutral-100" />
+                <div className="aspect-[4/5] w-full animate-pulse rounded-xl rounded-bl-2xl bg-neutral-100" />
                 <div className="h-3 w-3/4 animate-pulse bg-neutral-100" />
                 <div className="h-3 w-1/3 animate-pulse bg-neutral-100" />
               </div>
@@ -398,10 +399,11 @@ export function CollectionPage() {
         ) : (
           <>
             <div className="grid grid-cols-2 gap-x-2 gap-y-6 md:grid-cols-3 lg:grid-cols-4 sm:gap-x-3 sm:gap-y-8">
-              {data?.products.map((product) => (
+              {data?.products.map((product, idx) => (
                 <ProductCard
                   key={product.id}
                   product={product}
+                  priority={idx < 2}
                   isWishlisted={wishlistIds.includes(product.id)}
                   onToggleWishlist={toggleWishlist}
                   onQuickView={(p) => setQuickViewProduct(p)}

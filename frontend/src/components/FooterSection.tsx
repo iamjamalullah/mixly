@@ -1,6 +1,7 @@
-import { Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { Clock, Mail, MapPin, Phone, Star } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { BRAND_SEO } from '../config/brandSeo';
 import { subscribeNewsletter } from '../services/api';
 import type { FooterSettings } from '../types/hero';
 
@@ -24,6 +25,21 @@ function SocialIcon({ platform }: { platform: string }) {
     return (
       <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
         <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.6V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V11H7.5v3h2.8v8h3.2z" />
+      </svg>
+    );
+  }
+  if (key.includes('tiktok')) {
+    return (
+      <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
+        <path d="M16.6 5.82s.51.5 0 0A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6c0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64c0 3.33 2.76 5.7 5.69 5.7c3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48" />
+      </svg>
+    );
+  }
+  if (key.includes('whatsapp')) {
+    return (
+      <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth="1.7">
+        <path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20l1-5.5A8.5 8.5 0 1 1 21 11.5Z" />
+        <path d="M9.5 9.5c.3 1.7 1.8 3.2 3.5 3.5l1.2-1.2 1.8.7v1.5a1 1 0 0 1-1 1A6.5 6.5 0 0 1 8 8a1 1 0 0 1 1-1h1.5l.7 1.8-1.7.7Z" />
       </svg>
     );
   }
@@ -157,21 +173,63 @@ export function FooterSection({ footer, fullScreen = false }: FooterSectionProps
               )}
             </ul>
 
-            {footer.social_links.length > 0 && (
-              <div className="flex items-center gap-3 pt-2">
-                {footer.social_links.map((social, idx) => (
-                  <a
-                    key={`${social.platform}-${idx}`}
-                    href={social.url}
-                    aria-label={social.platform}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-black/15 transition-transform duration-200 hover:-translate-y-0.5"
-                    style={{ color: footer.text_color }}
-                  >
-                    <SocialIcon platform={social.platform} />
-                  </a>
-                ))}
-              </div>
-            )}
+            {(() => {
+              const configuredSocials = [
+                { platform: 'Facebook', url: BRAND_SEO.social.facebook },
+                { platform: 'Instagram', url: BRAND_SEO.social.instagram },
+                { platform: 'TikTok', url: BRAND_SEO.social.tiktok },
+                { platform: 'WhatsApp', url: BRAND_SEO.whatsappUrl },
+              ]
+                .map((def) => {
+                  const custom = footer.social_links.find(
+                    (s) =>
+                      s.platform.toLowerCase() === def.platform.toLowerCase() &&
+                      /^https?:\/\//i.test(s.url || '')
+                  );
+                  return custom || def;
+                })
+                .filter((item) => /^https?:\/\//i.test(item.url || ''));
+              return (
+                <div className="space-y-3 pt-2">
+                  {configuredSocials.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      {configuredSocials.map((social) => (
+                        <a
+                          key={social.platform}
+                          href={social.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={social.platform}
+                          className="flex h-9 w-9 items-center justify-center rounded-full border border-black/15 transition-transform duration-200 hover:-translate-y-0.5"
+                          style={{ color: footer.text_color }}
+                        >
+                          <SocialIcon platform={social.platform} />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-3 text-xs">
+                    {BRAND_SEO.googleReviewUrl && (
+                      <a
+                        href={BRAND_SEO.googleReviewUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#D3AB34]/60 bg-[#FDF8EC] px-3 py-1 font-medium text-[#7A5B10] transition hover:border-[#9A7418]"
+                      >
+                        <Star className="h-3.5 w-3.5 fill-[#D3AB34] text-[#D3AB34]" />
+                        <span>Review us on Google</span>
+                      </a>
+                    )}
+                    <Link
+                      to="/blog"
+                      className="font-medium underline underline-offset-4 transition-opacity hover:opacity-75"
+                    >
+                      Buying Guides
+                    </Link>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
 
           {/* Dynamic Navigation Columns */}

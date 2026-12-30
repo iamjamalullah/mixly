@@ -31,6 +31,9 @@ export function CategoriesManagerPanel() {
   const [editSlug, setEditSlug] = useState('');
   const [editParentId, setEditParentId] = useState<string>('');
   const [editImageUrl, setEditImageUrl] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [editSeoTitle, setEditSeoTitle] = useState('');
+  const [editMetaDescription, setEditMetaDescription] = useState('');
   const [uploadingEdit, setUploadingEdit] = useState(false);
   const [editActive, setEditActive] = useState(true);
   const [savingEdit, setSavingEdit] = useState(false);
@@ -115,6 +118,9 @@ export function CategoriesManagerPanel() {
     setEditSlug(cat.slug);
     setEditParentId(cat.parent_id ? String(cat.parent_id) : '');
     setEditImageUrl(cat.image_url || '');
+    setEditDescription(cat.description || '');
+    setEditSeoTitle(cat.seo_title || '');
+    setEditMetaDescription(cat.meta_description || '');
     setEditActive(cat.is_active !== false);
   };
 
@@ -130,6 +136,9 @@ export function CategoriesManagerPanel() {
         slug: editSlug.trim().toLowerCase(),
         parent_id: editParentId ? Number(editParentId) : null,
         image_url: editImageUrl.trim(),
+        description: editDescription.trim(),
+        seo_title: editSeoTitle.trim(),
+        meta_description: editMetaDescription.trim(),
         display_order: editingCategory.display_order ?? 0,
         is_active: editActive,
       });
@@ -499,6 +508,44 @@ export function CategoriesManagerPanel() {
                     </button>
                   )}
                 </div>
+              </div>
+              <div>
+                <label className="mb-1 block uppercase tracking-wider text-neutral-400">
+                  Category Description
+                </label>
+                <textarea
+                  rows={3}
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  placeholder="Describe this category for shoppers and search engines..."
+                  className="w-full border border-neutral-700 bg-neutral-900 px-3 py-2 text-xs text-white"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block uppercase tracking-wider text-neutral-400">
+                  SEO Title
+                </label>
+                <input
+                  type="text"
+                  maxLength={160}
+                  value={editSeoTitle}
+                  onChange={(e) => setEditSeoTitle(e.target.value)}
+                  placeholder="e.g. Men's Pure Leather Wallets in Pakistan | Mixly Pakistan"
+                  className="w-full border border-neutral-700 bg-neutral-900 px-3 py-2 text-xs text-white"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block uppercase tracking-wider text-neutral-400">
+                  Meta Description
+                </label>
+                <textarea
+                  rows={2}
+                  maxLength={320}
+                  value={editMetaDescription}
+                  onChange={(e) => setEditMetaDescription(e.target.value)}
+                  placeholder="150-160 character summary with verified features and COD delivery..."
+                  className="w-full border border-neutral-700 bg-neutral-900 px-3 py-2 text-xs text-white"
+                />
               </div>
               <label className="inline-flex items-center gap-2 cursor-pointer">
                 <input

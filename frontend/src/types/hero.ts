@@ -176,6 +176,9 @@ export interface CategoryRef {
   slug: string;
   parent_id?: number | null;
   image_url?: string;
+  description?: string;
+  seo_title?: string;
+  meta_description?: string;
   display_order?: number;
   is_active?: boolean;
   subcategories?: CategoryRef[];

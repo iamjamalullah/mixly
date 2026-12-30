@@ -293,22 +293,27 @@ export function HeroSlider({ slides, loading, error }: HeroSliderProps) {
 
       {/* Vertical Layered Slide Stage */}
       <div className="relative h-full w-full">
-        {slides.map((slide, idx) => (
-          <div
-            key={slide.id}
-            data-slide-index={idx}
-            aria-roledescription="slide"
-            aria-label={`${idx + 1} of ${slides.length}: ${slide.title}`}
-            style={getPanelStyle(idx)}
-            className="hero-layer-panel"
-          >
-            <HeroSlideView
-              slide={slide}
-              isActive={idx === activeIndex || idx === prevIndex}
-              isFirst={idx === 0}
-            />
-          </div>
-        ))}
+        {slides.map((slide, idx) => {
+          const shouldMountSlide = idx === 0 || idx === activeIndex || idx === prevIndex;
+          return (
+            <div
+              key={slide.id}
+              data-slide-index={idx}
+              aria-roledescription="slide"
+              aria-label={`${idx + 1} of ${slides.length}: ${slide.title}`}
+              style={getPanelStyle(idx)}
+              className="hero-layer-panel"
+            >
+              {shouldMountSlide && (
+                <HeroSlideView
+                  slide={slide}
+                  isActive={idx === activeIndex || idx === prevIndex}
+                  isFirst={idx === 0}
+                />
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {/* Vertical Dot Progress Indicator & Prev/Next Controls */}

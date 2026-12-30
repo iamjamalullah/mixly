@@ -102,6 +102,8 @@ export function CollectionHeader({
               <img
                 src={headerLogoUrl}
                 alt="Mixly"
+                width={132}
+                height={44}
                 className="h-9 sm:h-11 w-auto object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]"
               />
             </Link>
@@ -157,6 +159,12 @@ export function CollectionHeader({
               )}
             </div>
 
+            <Link
+              to="/blog"
+              className="text-sm font-medium text-white/95 transition hover:text-white"
+            >
+              Buying Guides
+            </Link>
             <button
               type="button"
               onClick={() => {
@@ -327,6 +335,13 @@ export function CollectionHeader({
               </ul>
 
               <div className="mt-8 space-y-2 border-t border-neutral-200 pt-6 text-xs uppercase tracking-[0.18em] text-neutral-600">
+                <Link
+                  to="/blog"
+                  onClick={() => setMenuOpen(false)}
+                  className="block py-2 hover:text-black"
+                >
+                  Buying Guides
+                </Link>
                 <Link
                   to="/"
                   onClick={() => setMenuOpen(false)}

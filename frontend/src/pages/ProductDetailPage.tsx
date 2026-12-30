@@ -25,6 +25,7 @@ import { FooterSection } from '../components/FooterSection';
 import { FormattedDescription } from '../components/FormattedDescription';
 import { ProductReviewsSection, StarRow } from '../components/ProductReviewsSection';
 import { SeoHead, normalizeBrandText } from '../components/SeoHead';
+import { buildMediaSrcSet, toSizedMediaUrl } from '../utils/imageUrl';
 import { buildClientProductJsonLd, resolveSafeProductCanonical, stripHtmlTags } from '../utils/productSchema';
 import { QuickViewModal } from '../components/QuickViewModal';
 import { RecommendedProductsCarousel } from '../components/RecommendedProductsCarousel';
@@ -451,11 +452,19 @@ export function ProductDetailPage() {
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-8 lg:py-12">
         {loading ? (
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <div className="aspect-square animate-pulse rounded-xl rounded-bl-2xl bg-neutral-100 lg:col-span-6" />
-            <div className="space-y-4 lg:col-span-6">
-              <div className="h-8 w-2/3 animate-pulse bg-neutral-100" />
-              <div className="h-5 w-1/3 animate-pulse bg-neutral-100" />
+          <div className="grid min-h-[760px] grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-[84px_minmax(0,1fr)] lg:col-span-7">
+              <div className="order-2 flex gap-2.5 sm:order-1 sm:flex-col">
+                <div className="aspect-square w-20 shrink-0 animate-pulse rounded-lg bg-neutral-100 sm:w-full" />
+                <div className="aspect-square w-20 shrink-0 animate-pulse rounded-lg bg-neutral-100 sm:w-full" />
+              </div>
+              <div className="order-1 aspect-square w-full animate-pulse rounded-xl rounded-bl-2xl bg-neutral-100 sm:order-2" />
+            </div>
+            <div className="space-y-4 lg:col-span-5">
+              <div className="h-9 w-3/4 animate-pulse bg-neutral-100" />
+              <div className="h-6 w-1/3 animate-pulse bg-neutral-100" />
+              <div className="h-24 w-full animate-pulse bg-neutral-100" />
+              <div className="h-12 w-full animate-pulse bg-neutral-100" />
             </div>
           </div>
         ) : error || !product ? (
@@ -494,8 +503,16 @@ export function ProductDetailPage() {
                         }`}
                       >
                         <img
-                          src={img.image_url}
-                          alt={img.alt_text || `${product.name} thumbnail ${idx + 1}`}
+                          src={toSizedMediaUrl(img.image_url, 200)}
+                          width={80}
+                          height={80}
+                          loading="lazy"
+                          decoding="async"
+                          alt={
+                            img.alt_text && galleryImages.filter((x) => x.alt_text === img.alt_text).length === 1
+                              ? normalizeBrandText(img.alt_text)
+                              : `${normalizeBrandText(product.name)} — view ${idx + 1}`
+                          }
                           className="h-full w-full object-contain bg-neutral-50"
                         />
                       </button>
@@ -555,7 +572,14 @@ export function ProductDetailPage() {
                     <div className="relative h-full w-full overflow-hidden rounded-xl rounded-bl-2xl">
                       {mainImage && (
                         <img
-                          src={mainImage.image_url}
+                          src={toSizedMediaUrl(mainImage.image_url, 800)}
+                          srcSet={buildMediaSrcSet(mainImage.image_url, [400, 800, 1200])}
+                          sizes="(max-width: 1024px) 100vw, 55vw"
+                          width={800}
+                          height={800}
+                          loading="eager"
+                          fetchPriority="high"
+                          decoding="sync"
                           alt={mainImage.alt_text || product.name}
                           className="h-full w-full object-contain bg-neutral-50 select-none"
                           draggable={false}
@@ -608,7 +632,7 @@ export function ProductDetailPage() {
                       className="pointer-events-none hidden lg:block absolute left-[calc(100%+24px)] top-0 z-40 h-full w-[88%] rounded-xl border border-neutral-200 bg-white shadow-2xl"
                       style={{
                         backgroundColor: '#ffffff',
-                        backgroundImage: `url(${mainImage.image_url})`,
+                        backgroundImage: `url(${toSizedMediaUrl(mainImage.image_url, 1200)})`,
                         backgroundRepeat: 'no-repeat',
                         backgroundSize: '250%',
                         backgroundPosition: `${zoomPos.x}% ${zoomPos.y}%`,
@@ -1053,16 +1077,18 @@ export function ProductDetailPage() {
             />
 
             {/* You May Also Like — Daily Rotating In-Stock RTL Carousel */}
-            <RecommendedProductsCarousel
-              products={recommended}
-              wishlistIds={wishlistIds}
-              onToggleWishlist={toggleWishlist}
-              onQuickView={(p) => setQuickViewProduct(p)}
-              onAddedToBag={() => {
-                refreshCart();
-                setCartOpen(true);
-              }}
-            />
+            <div className="min-h-[380px]">
+              <RecommendedProductsCarousel
+                products={recommended}
+                wishlistIds={wishlistIds}
+                onToggleWishlist={toggleWishlist}
+                onQuickView={(p) => setQuickViewProduct(p)}
+                onAddedToBag={() => {
+                  refreshCart();
+                  setCartOpen(true);
+                }}
+              />
+            </div>
           </>
         )}
       </main>
@@ -1089,7 +1115,9 @@ export function ProductDetailPage() {
           </button>
           <div className="max-h-[90vh] w-full overflow-auto">
             <img
-              src={mainImage.image_url}
+              src={toSizedMediaUrl(mainImage.image_url, 1200)}
+              width={1200}
+              height={1200}
               alt={mainImage.alt_text || product?.name || 'Zoomed image'}
               className="mx-auto w-full max-w-lg object-contain"
             />

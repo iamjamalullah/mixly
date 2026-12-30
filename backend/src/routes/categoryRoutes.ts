@@ -2,7 +2,7 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import multer from 'multer';
 import { z } from 'zod';
 import { env } from '../config/env.js';
-import { dbAll, dbGet, dbRun } from '../db/adapter.js';
+import { dbAll, dbExec, dbGet, dbRun } from '../db/adapter.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { isAllowedUploadMime, processAndSaveFolderImage } from '../services/imageService.js';
 import { hydrateProducts } from './collectionRoutes.js';
@@ -28,12 +28,35 @@ interface CategoryRow {
   slug: string;
   parent_id: number | null;
   image_url: string;
+  description?: string;
+  seo_title?: string;
+  meta_description?: string;
   display_order: number;
   is_active: number;
   created_at: string;
 }
 
+let categorySeoColumnsEnsured = false;
+
+export async function ensureCategorySeoColumns(): Promise<void> {
+  if (categorySeoColumnsEnsured) return;
+  const cols = [
+    "ALTER TABLE categories ADD COLUMN description TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE categories ADD COLUMN seo_title TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE categories ADD COLUMN meta_description TEXT NOT NULL DEFAULT ''",
+  ];
+  for (const sql of cols) {
+    try {
+      await dbExec(sql);
+    } catch {
+      // Column already exists
+    }
+  }
+  categorySeoColumnsEnsured = true;
+}
+
 publicCategoryRouter.get('/', async (_req, res) => {
+  await ensureCategorySeoColumns();
   const rows = await dbAll<CategoryRow>(
     'SELECT * FROM categories WHERE is_active = 1 ORDER BY parent_id ASC, display_order ASC, id ASC'
   );
@@ -45,6 +68,9 @@ publicCategoryRouter.get('/', async (_req, res) => {
       name: p.name,
       slug: p.slug,
       image_url: p.image_url || '',
+      description: p.description || '',
+      seo_title: p.seo_title || '',
+      meta_description: p.meta_description || '',
       display_order: p.display_order,
       subcategories: rows
         .filter((c) => c.parent_id === p.id)
@@ -54,6 +80,9 @@ publicCategoryRouter.get('/', async (_req, res) => {
           slug: c.slug,
           parent_id: c.parent_id,
           image_url: c.image_url || '',
+          description: c.description || '',
+          seo_title: c.seo_title || '',
+          meta_description: c.meta_description || '',
           display_order: c.display_order,
         })),
     }));
@@ -69,6 +98,7 @@ publicCategoryRouter.get('/sizes', async (_req, res) => {
 });
 
 publicCategoryRouter.get('/:slug', async (req, res) => {
+  await ensureCategorySeoColumns();
   const slug = req.params.slug;
   const cat = await dbGet<CategoryRow>(
     'SELECT * FROM categories WHERE slug = ? AND is_active = 1',
@@ -116,6 +146,9 @@ const categorySchema = z.object({
     .regex(/^[a-z0-9-]+$/),
   parent_id: z.number().int().positive().nullable().optional().default(null),
   image_url: z.string().trim().optional().default(''),
+  description: z.string().trim().max(2000).optional().default(''),
+  seo_title: z.string().trim().max(160).optional().default(''),
+  meta_description: z.string().trim().max(320).optional().default(''),
   display_order: z.coerce.number().int().min(0).optional().default(0),
   is_active: z.boolean().optional().default(true),
 });
@@ -145,16 +178,25 @@ adminCategoryRouter.post('/upload', (req: Request, res: Response, next: NextFunc
 });
 
 adminCategoryRouter.get('/', async (_req, res) => {
+  await ensureCategorySeoColumns();
   const rows = await dbAll<CategoryRow>(
     'SELECT * FROM categories ORDER BY COALESCE(parent_id, 0) ASC, display_order ASC, id ASC'
   );
   res.json({
     success: true,
-    data: rows.map((r) => ({ ...r, image_url: r.image_url || '', is_active: Boolean(r.is_active) })),
+    data: rows.map((r) => ({
+      ...r,
+      image_url: r.image_url || '',
+      description: r.description || '',
+      seo_title: r.seo_title || '',
+      meta_description: r.meta_description || '',
+      is_active: Boolean(r.is_active),
+    })),
   });
 });
 
 adminCategoryRouter.post('/', async (req, res) => {
+  await ensureCategorySeoColumns();
   const parsed = categorySchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ success: false, error: parsed.error.issues[0]?.message || 'Invalid category.' });
@@ -163,8 +205,8 @@ adminCategoryRouter.post('/', async (req, res) => {
   const d = parsed.data;
   try {
     const resDb = await dbRun(
-      'INSERT INTO categories (name, slug, parent_id, image_url, display_order, is_active) VALUES (?, ?, ?, ?, ?, ?)',
-      [d.name, d.slug, d.parent_id, d.image_url || '', d.display_order, d.is_active ? 1 : 0]
+      'INSERT INTO categories (name, slug, parent_id, image_url, description, seo_title, meta_description, display_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [d.name, d.slug, d.parent_id, d.image_url || '', d.description || '', d.seo_title || '', d.meta_description || '', d.display_order, d.is_active ? 1 : 0]
     );
     const created = await dbGet<CategoryRow>('SELECT * FROM categories WHERE id = ?', [Number(resDb.lastInsertRowid)]);
     if (!created) {
@@ -178,6 +220,7 @@ adminCategoryRouter.post('/', async (req, res) => {
 });
 
 adminCategoryRouter.put('/:id', async (req, res) => {
+  await ensureCategorySeoColumns();
   const id = Number(req.params.id);
   const parsed = categorySchema.safeParse(req.body);
   if (!parsed.success) {
@@ -186,8 +229,8 @@ adminCategoryRouter.put('/:id', async (req, res) => {
   }
   const d = parsed.data;
   await dbRun(
-    'UPDATE categories SET name = ?, slug = ?, parent_id = ?, image_url = ?, display_order = ?, is_active = ? WHERE id = ?',
-    [d.name, d.slug, d.parent_id, d.image_url || '', d.display_order, d.is_active ? 1 : 0, id]
+    'UPDATE categories SET name = ?, slug = ?, parent_id = ?, image_url = ?, description = ?, seo_title = ?, meta_description = ?, display_order = ?, is_active = ? WHERE id = ?',
+    [d.name, d.slug, d.parent_id, d.image_url || '', d.description || '', d.seo_title || '', d.meta_description || '', d.display_order, d.is_active ? 1 : 0, id]
   );
   const updated = await dbGet<CategoryRow>('SELECT * FROM categories WHERE id = ?', [id]);
   if (!updated) {

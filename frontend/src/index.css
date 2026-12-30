@@ -190,3 +190,36 @@
   color: #0f172a !important;
   border-color: #cbd5e1 !important;
 }
+
+/* GPU-composited RTL marquee (zero main-thread scrollLeft/scrollWidth reflow) */
+@keyframes mixly-marquee-rtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.mixly-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: mixly-marquee-rtl var(--marquee-duration, 36s) linear infinite;
+  will-change: transform;
+}
+
+.mixly-marquee-wrap:hover .mixly-marquee-track,
+.mixly-marquee-wrap:active .mixly-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mixly-marquee-track {
+    animation: none;
+  }
+}
+
+.below-fold-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 650px;
+}
